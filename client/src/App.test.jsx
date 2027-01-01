@@ -200,7 +200,9 @@ describe('publishing', () => {
 
   test('an existing draft stays a draft until it is published', async () => {
     const draft = { ...post, status: 'Draft', author: alice._id };
-    const update = vi.fn(() => ok({ article: draft, message: null }));
+    const update = vi.fn((form) =>
+      ok({ article: { ...draft, status: form.get('status') }, message: null })
+    );
     api['GET /dashboard/post-id'] = () => ok({ article: draft, user: alice });
     api['PUT /dashboard/post-id'] = update;
     openApp('/post-id');
@@ -218,6 +220,66 @@ describe('publishing', () => {
       'Draft',
       'Published',
     ]);
+  });
+});
+
+describe('reading your own article', () => {
+  const own = { ...post, author: alice._id, body: 'First version' };
+
+  beforeEach(() => {
+    localStorage.setItem('token', 'valid');
+    api['GET /dashboard/post-id'] = () => ok({ article: own, user: alice });
+  });
+
+  test('shows the article first, and Edit opens the form', async () => {
+    openApp('/post-id');
+    await userEvent.click(await screen.findByRole('button', { name: 'Edit' }));
+    expect(screen.getByRole('button', { name: 'Update' })).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    expect(
+      screen.queryByRole('button', { name: 'Update' })
+    ).not.toBeInTheDocument();
+    expect(screen.getByText('First version')).toBeInTheDocument();
+  });
+
+  test('saving goes back to the updated article', async () => {
+    api['PUT /dashboard/post-id'] = () =>
+      ok({ article: { ...own, body: 'Second version' }, message: null });
+    openApp('/post-id');
+    await userEvent.click(await screen.findByRole('button', { name: 'Edit' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Update' }));
+    expect(await screen.findByText('Second version')).toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: 'Update' })
+    ).not.toBeInTheDocument();
+  });
+
+  test('stays in the form when saving fails', async () => {
+    api['PUT /dashboard/post-id'] = () => fail(500, 'Save failed');
+    openApp('/post-id');
+    await userEvent.click(await screen.findByRole('button', { name: 'Edit' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Update' }));
+    expect(await screen.findByText('Save failed')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Update' })).toBeInTheDocument();
+  });
+
+  test('does not offer to follow yourself', async () => {
+    openApp('/post-id');
+    await screen.findByRole('button', { name: 'Edit' });
+    expect(
+      screen.queryByRole('button', { name: 'Follow' })
+    ).not.toBeInTheDocument();
+  });
+
+  test('other people do not get an Edit button', async () => {
+    api['GET /dashboard/post-id'] = () =>
+      ok({ article: { ...own, author: bob._id }, user: bob });
+    openApp('/post-id');
+    await screen.findByRole('button', { name: 'Follow' });
+    expect(
+      screen.queryByRole('button', { name: 'Edit' })
+    ).not.toBeInTheDocument();
   });
 });
 

@@ -26,7 +26,7 @@ import ImageUpload from '../../Utils/ImageUpload/Upload';
 
 //get topic list for article category
 
-const ArticleForm = ({ article, isEditing }) => {
+const ArticleForm = ({ article, isEditing, onSaved, onCancel }) => {
   const { store, dispatch } = useContext(AuthContext);
   const { user } = store;
   const [post, setPost] = useState({
@@ -81,7 +81,7 @@ const ArticleForm = ({ article, isEditing }) => {
 
     if (isEditing) {
       const response = await updatePost(articleId, formdata, dispatch);
-      if (response) setPost((post) => ({ ...post, status }));
+      if (response) onSaved(response.data.article);
     } else {
       const response = await addPost(user._id, formdata, dispatch);
       if (response) navigate('/dashboard');
@@ -98,6 +98,16 @@ const ArticleForm = ({ article, isEditing }) => {
       <Form onSubmit={handleSubmit}>
         <Row className="border-bottom p-2">
           <Col className="d-flex justify-content-end">
+            {onCancel ? (
+              <Button
+                color="light"
+                type="button"
+                className="mx-2"
+                onClick={onCancel}
+              >
+                Cancel
+              </Button>
+            ) : null}
             {isEditing ? (
               <Button color="dark" type="submit" className="mx-2">
                 Update

@@ -1,13 +1,13 @@
 import React, { useState, useContext, useEffect } from "react"
 import { useNavigate, useParams } from "react-router-dom"
-import { Container, Col } from "reactstrap"
+import { Button, Container, Col } from "reactstrap"
 import { AuthContext } from "../../../Context/AuthContext"
 import { addLike, unLike } from "../../../Services/ContentService"
 import { User } from "../../User/UserCard/User"
 import { LikeButton } from "../Like/LikeButton"
 import moment from "moment"
 
-const ViewTemplate = ({ author, article, setArticle }) => {
+const ViewTemplate = ({ author, article, setArticle, onEdit }) => {
   const { store, dispatch, isAuthenticated } = useContext(AuthContext)
   const { user } = store
   const [like, setLike] = useState()
@@ -39,7 +39,14 @@ const ViewTemplate = ({ author, article, setArticle }) => {
 
   return (
     <Container className="p-4">
-      <User user={author} size="thumbnail" />
+      <div className="d-flex justify-content-between align-items-center">
+        <User user={author} size="thumbnail" />
+        {onEdit ? (
+          <Button color="dark" outline onClick={onEdit}>
+            Edit
+          </Button>
+        ) : null}
+      </div>
 
       <span className="text-muted">
         {moment(article.publishedDate).format("MMM DD")} .{" "}

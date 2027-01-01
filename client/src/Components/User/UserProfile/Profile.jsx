@@ -58,10 +58,12 @@ export const Profile = ({ author, setAuthor }) => {
           </Container>
         </Col>
         <Col md={4} className="text-end pt-3">
-          <FollowButton
-            following={isFollowing}
-            onClick={clickFollowButton}
-          />
+          {user && user._id === author._id ? null : (
+            <FollowButton
+              following={isFollowing}
+              onClick={clickFollowButton}
+            />
+          )}
         </Col>
       </Row>
     </Container>

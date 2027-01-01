@@ -23,7 +23,7 @@ const Article = () => {
   const [author, setAuthor] = useState(null);
   const [loading, setLoading] = useState(true);
   const [message, setMessage] = useState('');
-  const [isEditing, setEditing] = useState(false);
+  const [editing, setEditing] = useState(false);
 
   useEffect(() => {
     const fetchData = async () => {
@@ -33,6 +33,7 @@ const Article = () => {
           const { article, user } = response.data;
           setArticle(article);
           setAuthor(user);
+          setEditing(false);
           setLoading(false);
         })
         .catch((error) => {
@@ -43,13 +44,20 @@ const Article = () => {
     fetchData();
   }, [articleId]);
 
-  useEffect(() => {
-    if (user && article) {
-      if (user._id === article.author) {
-        setEditing(true);
-      }
-    }
-  }, [user, article]);
+  const isOwn = Boolean(user && article && user._id === article.author);
+  // A draft has no readers yet, so it opens straight in the editor
+  const isEditing = isOwn && (editing || article.status === 'Draft');
+
+  const handleSaved = (saved) => {
+    setArticle(saved);
+    setAuthor((author) => ({
+      ...author,
+      articles: author.articles.map((item) =>
+        item._id === saved._id ? saved : item
+      ),
+    }));
+    setEditing(false);
+  };
 
   return (
     <Container fluid>
@@ -65,6 +73,8 @@ const Article = () => {
                 <ArticleForm
                   article={article}
                   isEditing={isEditing}
+                  onSaved={handleSaved}
+                  onCancel={editing ? () => setEditing(false) : null}
                 />
               ) : (
                 <Row sm="2" xs="1">
@@ -73,6 +83,7 @@ const Article = () => {
                       author={author}
                       article={article}
                       setArticle={setArticle}
+                      onEdit={isOwn ? () => setEditing(true) : null}
                     />
                   </Col>
                   <Col sm={4} className="pt-4 border-start">
