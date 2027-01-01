@@ -139,7 +139,7 @@ test("updating an article without a new image keeps the old one", async () => {
     .set("Authorization", alice.auth)
     .field("title", "After")
     .field("status", "Published")
-    .expect(201)
+    .expect(200)
   expect(res.body.article.title).toBe("After")
   expect(res.body.article.img).toBe(IMAGE_URL)
 })
@@ -169,6 +169,20 @@ test("a user can update their profile and still log in", async () => {
     .expect(401)
 })
 
+test("saving a user again keeps their password", async () => {
+  const user = await User.findById(alice.id)
+  user.about = "Hello"
+  await user.save()
+  const login = (password) =>
+    request(app).post("/login").send({ email: "alice@example.com", password })
+  await login("password1").expect(200)
+
+  user.password = "new-password2"
+  await user.save()
+  await login("password1").expect(401)
+  await login("new-password2").expect(200)
+})
+
 test("deleting an account removes the user and their articles", async () => {
   await Article.create({ title: "Mine", author: alice.id })
   const bob = await createAccount("bob")
@@ -193,7 +207,7 @@ test("a deleted account disappears from follows and likes", async () => {
       .put("/user/user/follow")
       .set("Authorization", user.auth)
       .send({ followId })
-      .expect(201)
+      .expect(200)
   await follow(alice, bob.id)
   await follow(bob, alice.id)
   const article = await Article.create({

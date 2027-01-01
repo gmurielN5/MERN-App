@@ -45,7 +45,7 @@ exports.read = async (req, res, next) => {
       : await User.findById(req.profile._id)
           .select(User.PUBLIC_FIELDS)
           .populate(PUBLISHED_ARTICLES);
-    return res.status(201).json(user);
+    return res.status(200).json(user);
   } catch (error) {
     return next(error);
   }
@@ -160,7 +160,7 @@ exports.follow = async (req, res, next) => {
       $addToSet: { following: followId },
     });
 
-    return res.status(201).json({
+    return res.status(200).json({
       userId: req.user.id,
       followId,
       user,
@@ -193,7 +193,7 @@ exports.unfollow = async (req, res, next) => {
       .select(User.PUBLIC_FIELDS)
       .populate(PUBLISHED_ARTICLES);
 
-    return res.status(201).json({
+    return res.status(200).json({
       userId: req.user.id,
       unfollowId,
       user,

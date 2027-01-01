@@ -47,6 +47,9 @@ userSchema.methods.toJSON = function () {
 
 userSchema.pre("save", async function () {
   const user = this
+  // Hashing a hash would lock the user out
+  if (!user.isModified("password")) return
+
   const hash = await bcrypt.hash(user.password, 10)
   user.password = hash
 })

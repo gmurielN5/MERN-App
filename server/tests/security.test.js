@@ -106,7 +106,7 @@ describe("article ownership", () => {
       .put(`/dashboard/${published._id}`)
       .set("Authorization", alice.auth)
       .send(changes)
-      .expect(201)
+      .expect(200)
     expect(res.body.article.title).toBe("Changed")
 
     await request(app)
@@ -145,7 +145,7 @@ describe("impersonation", () => {
         .put(`/dashboard/article/${action}`)
         .set("Authorization", bob.auth)
         .send({ articleId: published._id, userId: alice.id })
-        .expect(201)
+        .expect(200)
 
     await send("like")
     const liked = await send("like")
@@ -163,7 +163,7 @@ describe("impersonation", () => {
       .put("/user/user/follow")
       .set("Authorization", bob.auth)
       .send({ userId: alice.id, followId: carol.id })
-      .expect(201)
+      .expect(200)
     expect((await User.findById(alice.id)).following).toHaveLength(0)
     expect((await User.findById(bob.id)).following.map(String)).toEqual([
       carol.id,
@@ -176,7 +176,7 @@ describe("impersonation", () => {
       .put("/user/user/unfollow")
       .set("Authorization", bob.auth)
       .send({ userId: alice.id, unfollowId: carol.id })
-      .expect(201)
+      .expect(200)
     expect((await User.findById(bob.id)).following).toHaveLength(0)
     expect((await User.findById(carol.id)).followers).toHaveLength(0)
   })
@@ -196,7 +196,7 @@ describe("unknown user", () => {
 
   test("the server keeps responding afterwards", async () => {
     await request(app).get(`/user/${UNKNOWN_ID}`).expect(404)
-    await request(app).get(`/user/${alice.id}`).expect(201)
+    await request(app).get(`/user/${alice.id}`).expect(200)
   })
 })
 
@@ -208,16 +208,16 @@ describe("draft privacy", () => {
     const res = await request(app)
       .get(url)
       .set("Authorization", alice.auth)
-      .expect(201)
+      .expect(200)
     expect(res.body.article.title).toBe("Secret draft")
   })
 
   test("published articles stay readable with a missing or invalid token", async () => {
     const url = `/dashboard/${published._id}`
-    const res = await request(app).get(url).expect(201)
+    const res = await request(app).get(url).expect(200)
     expect(titles(res.body.user.articles)).toEqual(["Public post"])
     // The client sends "Bearer null" when logged out
-    await request(app).get(url).set("Authorization", "Bearer null").expect(201)
+    await request(app).get(url).set("Authorization", "Bearer null").expect(200)
   })
 
   test("profiles show drafts only to their owner", async () => {
@@ -234,7 +234,7 @@ describe("draft privacy", () => {
       .put("/user/user/follow")
       .set("Authorization", bob.auth)
       .send({ followId: alice.id })
-      .expect(201)
+      .expect(200)
     expect(titles(follow.body.user.articles)).toEqual(["Public post"])
 
     const feed = await request(app)
