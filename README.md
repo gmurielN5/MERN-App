@@ -48,6 +48,8 @@ The API runs on http://localhost:8000.
 
 To fill the database with sample articles, run `npm run seed`. It can be run again to reset them, and never changes other people's accounts or articles. Set `SEED_PASSWORD` in `.env` first if you want to log in as a sample writer, such as `maya@example.com`.
 
+The sample data includes the topics. Only an admin can add more through the API: set `isAdmin` to `true` on a user in the database.
+
 **2. Start the client** in a second terminal
 
 ```sh
@@ -65,6 +67,8 @@ The app opens on http://localhost:3000.
 cd server && npm test   # downloads a temporary MongoDB on the first run
 cd client && npm test
 ```
+
+`npm run lint` checks the code with ESLint in either folder. GitHub Actions runs the linter, both test suites and the client build on every push.
 
 The API tests focus on authorization: for example, that users cannot edit each other's articles, act on someone else's behalf, or see someone else's drafts, email or password hash. They also check that scripts cannot be hidden inside an article.
 
@@ -87,10 +91,6 @@ server
 ├── seed/          Sample articles
 └── tests/         API tests
 ```
-
-## Sample content
-
-The writers and articles in the demo and screenshots are fictional, and their avatars are abstract drawings. The photos are free to use (CC0), with thanks to [Steve Johnson](https://stocksnap.io/photo/paint-supplies-0BDFNIEMFZ), [Dave Meier](https://stocksnap.io/photo/bikes-bicycles-B7EAB1A84F), [Travis Soule](https://stocksnap.io/photo/vinyl-record-55UE1YGUPU), [Foodie Girl](https://stocksnap.io/photo/bowl-soup-WOZ7PQGMMI), [Manolo Chrétien](https://stocksnap.io/photo/wall-poster-ZEDZNMLJ4G) and [rawpixel](https://www.rawpixel.com/image/5921030/photo-image-background-public-domain-red).
 
 ## License
 

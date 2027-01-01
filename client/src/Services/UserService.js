@@ -13,7 +13,7 @@ export const getProfile = async (userId, dispatch) => {
         user: response.data,
       },
     });
-  } catch (error) {
+  } catch {
     dispatch({
       type: 'ERROR',
     });

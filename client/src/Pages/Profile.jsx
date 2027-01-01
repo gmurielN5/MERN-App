@@ -1,9 +1,4 @@
-import React, {
-  useEffect,
-  useState,
-  useContext,
-  useCallback,
-} from 'react';
+import React, { useState, useContext } from 'react';
 import { Link } from 'react-router-dom';
 import { Container, Row, Col } from 'reactstrap';
 
@@ -12,6 +7,7 @@ import { AuthContext } from '../Context/AuthContext';
 import FilterButton from '../Components/Article/FilterSelector/FilterButton';
 
 import CardPost from '../Components/Article/Card/Card';
+import { usePageTitle } from '../Components/Utils/usePageTitle';
 
 const FILTER_MAP = {
   drafts: (article) => article.status === 'Draft',
@@ -21,13 +17,14 @@ const FILTER_MAP = {
 const FILTER_NAMES = Object.keys(FILTER_MAP);
 
 const Profile = () => {
+  usePageTitle('Your stories');
   const { store, dispatch } = useContext(AuthContext);
   const { user } = store;
 
-  const [filteredArticles, setFilteredArticles] = useState(
-    user.articles
-  );
   const [filter, setFilter] = useState();
+  const filteredArticles = filter
+    ? user.articles?.filter(FILTER_MAP[filter])
+    : user.articles;
 
   const filterList = FILTER_NAMES.map((name) => (
     <FilterButton
@@ -37,22 +34,6 @@ const Profile = () => {
       setFilter={setFilter}
     />
   ));
-
-  const handleFilter = useCallback(
-    (filteredData) => {
-      if (!filter) {
-        return filteredData;
-      }
-      const filtered = filteredData.filter(FILTER_MAP[filter]);
-      return filtered;
-    },
-    [filter]
-  );
-
-  useEffect(() => {
-    let filteredData = handleFilter(user.articles);
-    setFilteredArticles(filteredData);
-  }, [user.articles, filter, handleFilter]);
 
   return (
     <Container fluid>

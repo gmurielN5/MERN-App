@@ -34,11 +34,11 @@ function AppRoutes() {
   if (isCheckingAuth) return <Loading loading />;
 
   return (
-    <Container fluid>
+    <Container fluid className="p-0">
       <Row
         sm={`${isAuthenticated ? '2' : '1'}`}
         xs="1"
-        className="gx-5"
+        className="g-0"
       >
         <Col
           className="p-0"

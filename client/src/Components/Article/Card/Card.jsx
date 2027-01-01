@@ -16,6 +16,7 @@ import {
 import { AuthContext } from "../../../Context/AuthContext"
 import { User } from "../../User/UserCard/User"
 import { deletePost } from "../../../Services/ContentService"
+import ConfirmButton from "../../Utils/ConfirmButton/ConfirmButton"
 
 import moment from "moment"
 
@@ -70,19 +71,27 @@ const CardPost = ({ article, author, dispatch, thumbnail }) => {
               )}
               {store.user && author === store.user && (
                 <Container className="p-2 mb-2 text-end">
-                  <Link to={`/${article._id}`}>
-                    <Button color="dark" className="mx-2">
-                      Edit
-                    </Button>
-                  </Link>
-
                   <Button
+                    tag={Link}
+                    to={`/${article._id}`}
                     color="dark"
                     className="mx-2"
-                    onClick={() => deletePost(article._id, dispatch)}
+                  >
+                    Edit
+                  </Button>
+
+                  <ConfirmButton
+                    color="dark"
+                    className="mx-2"
+                    title="Delete this story?"
+                    text={`“${
+                      article.title || "Untitled"
+                    }” will be deleted. This can't be undone.`}
+                    confirmLabel="Delete story"
+                    onConfirm={() => deletePost(article._id, dispatch)}
                   >
                     Delete
-                  </Button>
+                  </ConfirmButton>
                 </Container>
               )}
             </Col>

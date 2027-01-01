@@ -195,6 +195,12 @@ hr {
   -webkit-box-shadow: none;
 }
 
+/* Shows people who use the keyboard where they are */
+.btn:focus-visible {
+  outline: 3px solid #0b9bd0;
+  outline-offset: 2px;
+}
+
 .btn-light {
   color: var(--gray);
   font-size: 14px;
@@ -321,7 +327,9 @@ textarea {
 
 .cardimg {
   width: 150px;
+  max-width: 100%;
   height: 112.5px;
+  object-fit: cover;
 }
 /* ================================= 
   CARD STYLES

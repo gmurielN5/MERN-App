@@ -8,7 +8,8 @@ const userSchema = new Schema({
     lowercase: true,
     required: true,
     unique: true,
-    match: /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,4}$/i,
+    // Signup checks the address more closely
+    match: /^\S+@\S+\.\S+$/,
   },
   password: {
     type: String,
@@ -23,7 +24,7 @@ const userSchema = new Schema({
   },
   about: {
     type: String,
-    maxlength: 160,
+    maxlength: [160, "The bio can have up to 160 characters"],
   },
   avatar: {
     type: String,

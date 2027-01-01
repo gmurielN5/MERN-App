@@ -7,11 +7,13 @@ import { getErrorMessage } from '../util';
 import Loading from '../Components/Loading/Loading';
 import Message from '../Components/Message/Message';
 
+import NotFound from './NotFound';
 import View from '../Components/Article/View/View';
 import ArticleForm from '../Components/Article/Form/LazyArticleForm';
 import { SearchBar } from '../Components/Search/Search';
 import { Profile } from '../Components/User/UserProfile/Profile';
 import { SuggestedPosts } from '../Components/Article/SuggestedPosts/SuggestedPost';
+import { usePageTitle } from '../Components/Utils/usePageTitle';
 
 const apiURL = import.meta.env.VITE_API_URL;
 
@@ -24,6 +26,8 @@ const Article = () => {
   const [loading, setLoading] = useState(true);
   const [message, setMessage] = useState('');
   const [editing, setEditing] = useState(false);
+  const [isMissing, setMissing] = useState(false);
+  usePageTitle(article && (article.title || 'Untitled'));
 
   useEffect(() => {
     const fetchData = async () => {
@@ -34,9 +38,12 @@ const Article = () => {
           setArticle(article);
           setAuthor(user);
           setEditing(false);
+          setMissing(false);
+          setMessage('');
           setLoading(false);
         })
         .catch((error) => {
+          setMissing(error.response?.status === 404);
           setMessage(getErrorMessage(error));
           setLoading(false);
         });
@@ -58,6 +65,8 @@ const Article = () => {
     }));
     setEditing(false);
   };
+
+  if (isMissing) return <NotFound />;
 
   return (
     <Container fluid>

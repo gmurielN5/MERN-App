@@ -8,10 +8,12 @@ import { SearchBar } from '../Components/Search/Search';
 import { SuggestedPosts } from '../Components/Article/SuggestedPosts/SuggestedPost';
 import { getTopic } from '../Services/TopicService';
 import { useRequest } from '../Services/useRequest';
+import { usePageTitle } from '../Components/Utils/usePageTitle';
 
 const Topic = () => {
   const { topicId } = useParams();
   const { data, loading, message } = useRequest(getTopic, topicId);
+  usePageTitle(data?.topic.name);
 
   return (
     <Container className="p-4">

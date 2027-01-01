@@ -24,6 +24,9 @@ ContentRouter.get("/topic", topicCtrl.topic_list)
 // Search published articles. Declared before "/:articleId", like the topics
 ContentRouter.get("/search", articleCtrl.search)
 
+// More published articles, for the pages after the first
+ContentRouter.get("/articles", articleCtrl.listArticles)
+
 // Upload an image to place inside an article
 ContentRouter.post(
   "/article/image",

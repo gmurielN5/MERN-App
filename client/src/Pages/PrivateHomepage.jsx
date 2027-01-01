@@ -1,16 +1,24 @@
 import React, { useContext, useEffect, useState } from 'react';
 import { Container, Col, Row } from 'reactstrap';
 import { AuthContext } from '../Context/AuthContext';
-import { listFollowing, listNewsFeed } from '../Services/ContentService';
+import {
+  getMoreArticles,
+  getMoreFollowing,
+  listFollowing,
+  listNewsFeed,
+} from '../Services/ContentService';
 
 import { FilterButton } from '../Components/Article/Feeds/FilterButton';
+import { ShowMore } from '../Components/Article/Feeds/ShowMore';
 import { SuggestedPosts } from '../Components/Article/SuggestedPosts/SuggestedPost';
 import { SuggestedUsers } from '../Components/User/SuggestedUser/SuggestedUsers';
 import { ListTopics } from '../Components/Topics/ListTopics/ListTopics';
 
 import { SearchBar } from '../Components/Search/Search';
+import { usePageTitle } from '../Components/Utils/usePageTitle';
 
 const PrivateHomepage = () => {
+  usePageTitle('Home');
   const { store, dispatch } = useContext(AuthContext);
   const [feed, setFeed] = useState('newsfeeds');
   const userId = store.user._id;
@@ -62,6 +70,14 @@ const PrivateHomepage = () => {
                 </p>
               ) : null}
               <SuggestedPosts articles={store.articles} />
+              <ShowMore
+                key={feed}
+                loadPage={
+                  feed === 'following'
+                    ? (cursor) => getMoreFollowing(userId, cursor)
+                    : getMoreArticles
+                }
+              />
             </Container>
           </Container>
         </Col>

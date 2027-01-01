@@ -1,6 +1,13 @@
-import { act, render, screen, waitFor } from '@testing-library/react';
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter, useNavigate } from 'react-router-dom';
 
 import App from './App';
 import { AuthContextProvider } from './Context/AuthContext';
@@ -29,6 +36,10 @@ const fail = (status, msgBody) =>
   Promise.reject({
     response: { status, data: { message: { msgBody, msgError: true } } },
   });
+
+// What the server answers when the token is no longer valid
+const expired = () =>
+  Promise.reject({ response: { status: 401, data: 'Unauthorized' } });
 
 // Fake API: "METHOD /path" -> handler. Tests override individual routes.
 let api;
@@ -77,6 +88,7 @@ beforeEach(() => {
   vi.spyOn(userAxios, 'get').mockImplementation(call('GET'));
   vi.spyOn(userAxios, 'post').mockImplementation(call('POST'));
   vi.spyOn(userAxios, 'put').mockImplementation(call('PUT'));
+  vi.spyOn(userAxios, 'delete').mockImplementation(call('DELETE'));
 });
 
 afterEach(() => vi.restoreAllMocks());
@@ -109,12 +121,10 @@ describe('refreshing the page while logged in', () => {
     ).toBeInTheDocument();
   });
 
-  test('an expired token is removed and the public page is shown', async () => {
+  test('an expired token is removed and the login page is shown', async () => {
     api['GET /user/profile'] = () => fail(401, 'user not found');
     openApp('/dashboard');
-    expect(
-      await screen.findByText('Tell the story.')
-    ).toBeInTheDocument();
+    expect(await screen.findByText('Welcome Back.')).toBeInTheDocument();
     expect(localStorage.getItem('token')).toBeNull();
   });
 
@@ -122,7 +132,7 @@ describe('refreshing the page while logged in', () => {
     api['GET /user/profile'] = () =>
       Promise.reject(new Error('Network Error'));
     openApp('/dashboard');
-    await screen.findByText('Tell the story.');
+    await screen.findByText('Welcome Back.');
     expect(localStorage.getItem('token')).toBe('valid');
   });
 });
@@ -153,6 +163,118 @@ describe('login', () => {
     expect(
       await screen.findByText('Something went wrong. Please try again.')
     ).toBeInTheDocument();
+  });
+});
+
+describe('pages that need an account', () => {
+  test('open after logging in', async () => {
+    openApp('/dashboard/settings');
+    await logIn();
+    expect(await screen.findByText('About You')).toBeInTheDocument();
+  });
+
+  test.each(['/login', '/signup'])(
+    '%s goes to the dashboard when already logged in',
+    async (path) => {
+      localStorage.setItem('token', 'valid');
+      openApp(path);
+      expect(await screen.findByText('Who to follow')).toBeInTheDocument();
+    }
+  );
+
+  test('signing out goes to the homepage, not to the login page', async () => {
+    localStorage.setItem('token', 'valid');
+    openApp('/dashboard/settings');
+    await screen.findByText('About You');
+    await userEvent.click(screen.getAllByText(/^Sign out$/i)[0]);
+    expect(await screen.findByText('Tell the story.')).toBeInTheDocument();
+    expect(localStorage.getItem('token')).toBeNull();
+  });
+});
+
+describe('deleting asks first', () => {
+  beforeEach(() => localStorage.setItem('token', 'valid'));
+
+  test('an account', async () => {
+    const remove = vi.fn(() => ok({ user: '', message: null }));
+    api['DELETE /user/alice-id'] = remove;
+    openApp('/dashboard/settings');
+    const button = await screen.findByRole('button', { name: 'Delete' });
+    await userEvent.click(button);
+    const dialog = await screen.findByRole('dialog', {
+      name: 'Delete your account?',
+    });
+    await userEvent.click(
+      within(dialog).getByRole('button', { name: 'Cancel' })
+    );
+    await waitFor(() => expect(dialog).not.toBeInTheDocument());
+    expect(remove).not.toHaveBeenCalled();
+
+    await userEvent.click(button);
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'Delete account' })
+    );
+    expect(await screen.findByText('Tell the story.')).toBeInTheDocument();
+    expect(remove).toHaveBeenCalledTimes(1);
+  });
+
+  test('a story', async () => {
+    const own = { ...post, author: alice._id };
+    const remove = vi.fn(() => ok({ article: own }));
+    api['GET /user/alice-id'] = () => ok({ ...alice, articles: [own] });
+    api['DELETE /dashboard/post-id'] = remove;
+    openApp('/dashboard/stories');
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'Delete' })
+    );
+    expect(
+      await screen.findByText(/“Hello world” will be deleted/)
+    ).toBeInTheDocument();
+    expect(remove).not.toHaveBeenCalled();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Delete story' }));
+    await waitFor(() =>
+      expect(screen.queryByText('Hello world')).not.toBeInTheDocument()
+    );
+    expect(remove).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('settings', () => {
+  const photo = new File(['x'], 'me.png', { type: 'image/png' });
+  let save;
+
+  beforeEach(() => {
+    localStorage.setItem('token', 'valid');
+    save = vi.fn(() => ok({ user: alice, message: null }));
+    api['PUT /user/alice-id'] = save;
+  });
+
+  test('each field has its own description', async () => {
+    openApp('/dashboard/settings');
+    expect(await screen.findByText(/^Your username appears/)).toBeVisible();
+    expect(screen.getAllByText(/^Your bio appears/)).toHaveLength(1);
+  });
+
+  test('cancelling the file window keeps the photo chosen before', async () => {
+    openApp('/dashboard/settings');
+    const input = await screen.findByLabelText('Edit');
+    await userEvent.upload(input, photo);
+    expect(await screen.findByAltText('preview')).toBeInTheDocument();
+
+    fireEvent.change(input, { target: { files: [] } });
+    await userEvent.click(screen.getByRole('button', { name: 'Save' }));
+    expect(save.mock.calls[0][0].get('avatar')).toEqual(photo);
+  });
+
+  test('no photo is sent when none was chosen, or it is not an image', async () => {
+    openApp('/dashboard/settings');
+    fireEvent.change(await screen.findByLabelText('Edit'), {
+      target: { files: [new File(['x'], 'cv.pdf', { type: 'application/pdf' })] },
+    });
+    expect(await screen.findByText(/^Choose a JPG/)).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Save' }));
+    expect(save.mock.calls[0][0].has('avatar')).toBe(false);
   });
 });
 
@@ -419,6 +541,22 @@ describe('the article editor', () => {
     ).toBeInTheDocument();
   });
 
+  test('a file that is too big is refused before it is sent', async () => {
+    const upload = vi.fn();
+    api['POST /dashboard/article/image'] = upload;
+    await edit({ ...own, body: '<p>Intro</p>', bodyText: 'Intro' });
+    const big = new File(['x'], 'a.png', { type: 'image/png' });
+    Object.defineProperty(big, 'size', { value: 10 * 1024 * 1024 + 1 });
+    for (const label of ['Image for the article', 'Cover image']) {
+      await userEvent.upload(screen.getByLabelText(label), big);
+      expect(
+        await screen.findByText('The image must be smaller than 10 MB.')
+      ).toBeInTheDocument();
+    }
+    expect(upload).not.toHaveBeenCalled();
+    expect(screen.queryByAltText('Cover')).not.toBeInTheDocument();
+  });
+
   test('a code block can be turned back into normal text', async () => {
     const story = await edit({
       ...own,
@@ -563,6 +701,38 @@ describe('autosave', () => {
     ).toBeInTheDocument();
   });
 
+  test('asks to log in again when the session has ended', async () => {
+    api['POST /dashboard/alice-id'] = expired;
+    openApp('/dashboard/new');
+    await typeTitle('Hi');
+    const link = await screen.findByRole('link', { name: 'Log in again' });
+    // In a new tab, so nothing that was written is lost
+    expect(link).toHaveAttribute('target', '_blank');
+    expect(screen.getByRole('textbox', { name: 'Title' })).toHaveValue('Hi');
+  });
+
+  test('also asks when a button was clicked, until it is saved', async () => {
+    const draft = { ...post, status: 'Draft', author: alice._id };
+    api['POST /dashboard/alice-id'] = expired;
+    openApp('/dashboard/new');
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'Save Draft' })
+    );
+    await screen.findByRole('link', { name: 'Log in again' });
+    expect(
+      screen.getByText('Your session has ended. Please log in again.')
+    ).toBeInTheDocument();
+
+    // Logged in again in the other tab: the next automatic save works
+    api['POST /dashboard/alice-id'] = () =>
+      ok({ article: draft, message: null });
+    await typeTitle('Hi');
+    expect(await screen.findByText('Draft saved')).toBeInTheDocument();
+    expect(
+      screen.queryByRole('link', { name: 'Log in again' })
+    ).not.toBeInTheDocument();
+  });
+
   test('changes to a published article are kept, but not published', async () => {
     const own = { ...post, author: alice._id, body: 'Text' };
     const update = vi.fn(() => ok({ article: own, message: null }));
@@ -665,15 +835,149 @@ describe('likes, follows and missing articles', () => {
     expect(screen.queryByText('alice')).not.toBeInTheDocument();
   });
 
-  test('a missing article shows a message instead of loading forever', async () => {
-    api['GET /dashboard/post-id'] = () => fail(404, 'Article not found');
+  test.each(['/post-id', '/some/unknown/page'])(
+    '%s shows the "not found" page when there is nothing there',
+    async (path) => {
+      api['GET /dashboard/post-id'] = () => fail(404, 'Article not found');
+      openApp(path);
+      expect(
+        await screen.findByRole('heading', { name: 'Page not found' })
+      ).toBeInTheDocument();
+      await waitFor(() =>
+        expect(document.title).toBe('Page not found – Voice')
+      );
+      expect(screen.queryByText('Loading')).not.toBeInTheDocument();
+      expect(
+        screen.getByRole('link', { name: 'Back to the homepage' })
+      ).toHaveAttribute('href', '/');
+    }
+  );
+
+  test('an article that could not be loaded shows a message', async () => {
+    api['GET /dashboard/post-id'] = () =>
+      Promise.reject(new Error('Network Error'));
     openApp('/post-id');
     expect(
-      await screen.findByText('Article not found')
+      await screen.findByText('Something went wrong. Please try again.')
     ).toBeInTheDocument();
-    await waitFor(() =>
-      expect(screen.queryByText('Loading')).not.toBeInTheDocument()
+  });
+});
+
+describe('showing more stories', () => {
+  const second = { ...post, _id: 'second-id', title: 'Second page' };
+  const firstPage = () =>
+    ok({ articles: [post], nextCursor: 'c1', users: [], topics: [] });
+  const more = () => screen.findByRole('button', { name: 'Show more' });
+
+  test.each([
+    ['/home', false],
+    ['/dashboard', true],
+  ])('%s adds the next page, until the last one', async (path, loggedIn) => {
+    if (loggedIn) localStorage.setItem('token', 'valid');
+    api['GET /public'] = firstPage;
+    api['GET /dashboard/articles?cursor=c1'] = () =>
+      ok({ articles: [second], nextCursor: null });
+    openApp(path);
+    await userEvent.click(await more());
+    expect(await screen.findByText('Second page')).toBeInTheDocument();
+    expect(screen.getByText('Hello world')).toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: 'Show more' })
+    ).not.toBeInTheDocument();
+  });
+
+  test('the Following tab continues its own list', async () => {
+    localStorage.setItem('token', 'valid');
+    api['GET /dashboard/following/alice-id'] = firstPage;
+    api['GET /dashboard/following/alice-id?cursor=c1'] = () =>
+      ok({ articles: [second], nextCursor: null });
+    openApp('/dashboard');
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'Following' })
     );
+    await userEvent.click(await more());
+    expect(await screen.findByText('Second page')).toBeInTheDocument();
+  });
+
+  test('a page that arrives after changing tab is ignored', async () => {
+    localStorage.setItem('token', 'valid');
+    let finish;
+    api['GET /public'] = firstPage;
+    api['GET /dashboard/articles?cursor=c1'] = () =>
+      new Promise((resolve) => {
+        finish = () =>
+          resolve({ data: { articles: [second], nextCursor: null } });
+      });
+    // Even when both lists end with the same story
+    api['GET /dashboard/following/alice-id'] = firstPage;
+    openApp('/dashboard');
+    await userEvent.click(await more());
+    await userEvent.click(screen.getByRole('button', { name: 'Following' }));
+    await more();
+    await act(async () => finish());
+    expect(screen.queryByText('Second page')).not.toBeInTheDocument();
+  });
+
+  test('can be tried again after an error', async () => {
+    api['GET /public'] = firstPage;
+    openApp('/home');
+    await userEvent.click(await more());
+    expect(
+      await screen.findByText('The stories could not be loaded. Try again.')
+    ).toBeInTheDocument();
+    api['GET /dashboard/articles?cursor=c1'] = () =>
+      ok({ articles: [second], nextCursor: null });
+    await userEvent.click(await more());
+    expect(await screen.findByText('Second page')).toBeInTheDocument();
+  });
+});
+
+describe('design and accessibility', () => {
+  test('trending articles are not repeated in the list below', async () => {
+    const other = { ...post, _id: 'other-id', title: 'Another story' };
+    api['GET /public'] = () =>
+      ok({ articles: [other, post], trending: [post], users: [], topics: [] });
+    openApp('/home');
+    expect(await screen.findAllByText('Another story')).toHaveLength(1);
+    expect(screen.getAllByText('Hello world')).toHaveLength(1);
+  });
+
+  test('form fields can be found by their label', async () => {
+    const { unmount } = openApp('/login');
+    for (const label of ['Your email', 'Password']) {
+      expect(await screen.findByLabelText(label)).toBeRequired();
+    }
+    unmount();
+    openApp('/signup');
+    for (const label of [
+      'Your email',
+      'Your username',
+      'Password',
+      'Confirm Password',
+    ]) {
+      expect(await screen.findByLabelText(label)).toBeRequired();
+    }
+  });
+
+  test('the Like button says what it does and whether it is on', async () => {
+    localStorage.setItem('token', 'valid');
+    api['PUT /dashboard/article/like'] = () =>
+      ok({ article: { ...post, likes: [alice._id] }, userId: alice._id });
+    openApp('/post-id');
+    const button = await screen.findByRole('button', { name: 'Like' });
+    expect(button).toHaveAttribute('aria-pressed', 'false');
+    await userEvent.click(button);
+    expect(button).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  test('the browser tab is named after the page', async () => {
+    openApp('/post-id');
+    await screen.findByText('Hello world');
+    await waitFor(() =>
+      expect(document.title).toBe('Hello world – Voice')
+    );
+    await userEvent.click(screen.getByRole('link', { name: 'Sign in' }));
+    await waitFor(() => expect(document.title).toBe('Sign in – Voice'));
   });
 });
 
@@ -747,6 +1051,23 @@ describe('topics', () => {
   });
 });
 
+test('your stories can be filtered', async () => {
+  localStorage.setItem('token', 'valid');
+  const draft = { ...post, _id: 'draft-id', title: 'My draft', status: 'Draft' };
+  api['GET /user/alice-id'] = () => ok({ ...alice, articles: [post, draft] });
+  openApp('/dashboard/stories');
+  await screen.findByText('My draft');
+  expect(screen.getByText('Hello world')).toBeInTheDocument();
+
+  await userEvent.click(screen.getByRole('button', { name: /drafts/i }));
+  expect(screen.getByText('My draft')).toBeInTheDocument();
+  expect(screen.queryByText('Hello world')).not.toBeInTheDocument();
+
+  await userEvent.click(screen.getByRole('button', { name: /published/i }));
+  expect(screen.getByText('Hello world')).toBeInTheDocument();
+  expect(screen.queryByText('My draft')).not.toBeInTheDocument();
+});
+
 describe('search', () => {
   const searchFor = async (text) => {
     const input = await screen.findByLabelText('Search articles');
@@ -774,6 +1095,29 @@ describe('search', () => {
     openApp('/search?q=nothing');
     expect(await screen.findByText(/No articles found/)).toBeInTheDocument();
     expect(screen.getByLabelText('Search articles')).toHaveValue('nothing');
+  });
+
+  test('the search box follows the back button', async () => {
+    api['GET /dashboard/search?q=one'] = () => ok({ articles: [] });
+    api['GET /dashboard/search?q=two'] = () => ok({ articles: [] });
+    const BackButton = () => {
+      const navigate = useNavigate();
+      return <button onClick={() => navigate(-1)}>Back</button>;
+    };
+    render(
+      <MemoryRouter initialEntries={['/search?q=one']}>
+        <AuthContextProvider>
+          <App />
+          <BackButton />
+        </AuthContextProvider>
+      </MemoryRouter>
+    );
+    await searchFor('two');
+    await screen.findByText('Results for “two”');
+
+    await userEvent.click(screen.getByRole('button', { name: 'Back' }));
+    await screen.findByText('Results for “one”');
+    expect(screen.getByLabelText('Search articles')).toHaveValue('one');
   });
 
   test('ignores a slow response from an earlier search', async () => {
