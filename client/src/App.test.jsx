@@ -237,6 +237,28 @@ test('the selected feed tab is marked as active', async () => {
   expect(following).toHaveAttribute('aria-pressed', 'true');
 });
 
+test('the empty Following feed explains itself and fills after a follow', async () => {
+  localStorage.setItem('token', 'valid');
+  let followed = false;
+  api['GET /dashboard/following/alice-id'] = () =>
+    ok({ articles: followed ? [post] : [] });
+  api['PUT /user/user/follow'] = () => {
+    followed = true;
+    return ok({ userId: alice._id, followId: bob._id, user: bob });
+  };
+  openApp('/dashboard');
+  const hint = 'Follow some writers to see their stories here.';
+  await screen.findByText('Hello world');
+  expect(screen.queryByText(hint)).not.toBeInTheDocument();
+
+  await userEvent.click(screen.getByRole('button', { name: 'Following' }));
+  expect(await screen.findByText(hint)).toBeInTheDocument();
+
+  await userEvent.click(screen.getByRole('button', { name: 'Follow' }));
+  expect(await screen.findByText('Hello world')).toBeInTheDocument();
+  expect(screen.queryByText(hint)).not.toBeInTheDocument();
+});
+
 describe('reading your own article', () => {
   const own = { ...post, author: alice._id, body: 'First version' };
 

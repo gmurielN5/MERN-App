@@ -1,7 +1,7 @@
-import React, { useContext, useEffect } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import { Container, Col, Row } from 'reactstrap';
 import { AuthContext } from '../Context/AuthContext';
-import { listNewsFeed } from '../Services/ContentService';
+import { listFollowing, listNewsFeed } from '../Services/ContentService';
 
 import { FilterButton } from '../Components/Article/Feeds/FilterButton';
 import { SuggestedPosts } from '../Components/Article/SuggestedPosts/SuggestedPost';
@@ -12,10 +12,25 @@ import { SearchBar } from '../Components/Search/Search';
 
 const PrivateHomepage = () => {
   const { store, dispatch } = useContext(AuthContext);
+  const [feed, setFeed] = useState('newsfeeds');
+  const userId = store.user._id;
+  // Right after login, only the basic user fields are loaded
+  const followingCount = store.user.following?.length ?? 0;
 
   useEffect(() => {
-    listNewsFeed(dispatch);
-  }, [dispatch]);
+    if (feed === 'newsfeeds') listNewsFeed(dispatch);
+  }, [dispatch, feed]);
+
+  // Also runs after a follow or unfollow, so the open feed stays up to date
+  useEffect(() => {
+    if (feed === 'following') listFollowing(userId, dispatch);
+  }, [dispatch, feed, userId, followingCount]);
+
+  const isEmptyFollowing =
+    feed === 'following' &&
+    !store.Loading &&
+    !store.isError &&
+    store.articles.length === 0;
 
   return (
     <Container fluid>
@@ -34,11 +49,18 @@ const PrivateHomepage = () => {
             </Row>
           ) : null}
           <Container fluid className="border-bottom">
-            <FilterButton />
+            <FilterButton active={feed} setActive={setFeed} />
           </Container>
 
           <Container fluid className="p-4">
             <Container>
+              {isEmptyFollowing ? (
+                <p className="text-muted">
+                  {followingCount === 0
+                    ? 'Follow some writers to see their stories here.'
+                    : 'The writers you follow have no stories yet.'}
+                </p>
+              ) : null}
               <SuggestedPosts articles={store.articles} />
             </Container>
           </Container>
