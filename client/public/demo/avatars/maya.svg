@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200">
+  <title>Abstract: stacked half circles</title>
+  <rect width="200" height="200" fill="#dde0d0"/>
+  <path d="M30 100a70 70 0 0 1 140 0z" fill="#f24d2e"/>
+  <path d="M30 100a70 70 0 0 0 140 0z" fill="#0b9bd0"/>
+  <path d="M65 100a35 35 0 0 1 70 0z" fill="#151515"/>
+  <path d="M65 100a35 35 0 0 0 70 0z" fill="#dde0d0"/>
+</svg>

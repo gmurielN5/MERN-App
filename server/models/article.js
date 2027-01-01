@@ -5,6 +5,8 @@ const articleSchema = new Schema({
   title: String,
   subtitle: String,
   body: String,
+  // Plain text version of an HTML body. Missing when the body is plain text.
+  bodyText: String,
   img: {
     type: String,
   },

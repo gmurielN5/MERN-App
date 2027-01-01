@@ -12,3 +12,11 @@ export function getToken(key){
 export function removeToken(key){
     return localStorage.removeItem(key);
 }
+
+// error.response is missing when the server cannot be reached
+export function getErrorMessage(error){
+    return error.response?.data?.message || {
+        msgBody: 'Something went wrong. Please try again.',
+        msgError: true,
+    };
+}

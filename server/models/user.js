@@ -44,11 +44,10 @@ userSchema.methods.toJSON = function () {
   return obj
 }
 
-userSchema.pre("save", async function (next) {
+userSchema.pre("save", async function () {
   const user = this
   const hash = await bcrypt.hash(user.password, 10)
   user.password = hash
-  next()
 })
 
 userSchema.methods.isValidPassword = async function (passwordAttempt) {
@@ -56,5 +55,9 @@ userSchema.methods.isValidPassword = async function (passwordAttempt) {
   const compare = await bcrypt.compare(passwordAttempt, user.password)
   return compare
 }
+
+// Fields that are safe to show to other users (no email, password or isAdmin)
+userSchema.statics.PUBLIC_FIELDS =
+  "username avatar about articles following followers topics"
 
 module.exports = mongoose.model("User", userSchema)

@@ -1,15 +1,20 @@
 const User = require('../models/user');
 const Article = require('../models/article');
 
+const PUBLISHED_ARTICLES = {
+  path: 'articles',
+  match: { status: 'Published' },
+};
+
 //Profile User //
 /**
  * Load user and append to req.
  */
 exports.userByID = async (req, res, next, id) => {
   try {
-    const user = await User.findById(id).populate('articles').exec();
+    const user = await User.findById(id);
     if (!user) {
-      res.status(404).json({
+      return res.status(404).json({
         message: { msgBody: 'User not found', msgError: true },
       });
     }
@@ -23,8 +28,20 @@ exports.userByID = async (req, res, next, id) => {
 /**
  * Get user profile.
  */
-exports.read = async (req, res) => {
-  return res.status(201).json(req.profile);
+exports.read = async (req, res, next) => {
+  try {
+    const isOwner =
+      Boolean(req.user) && req.profile._id.equals(req.user._id);
+    // Only the owner sees their email and drafts
+    const user = isOwner
+      ? await User.findById(req.profile._id).populate('articles')
+      : await User.findById(req.profile._id)
+          .select(User.PUBLIC_FIELDS)
+          .populate(PUBLISHED_ARTICLES);
+    return res.status(201).json(user);
+  } catch (error) {
+    return next(error);
+  }
 };
 
 /**
@@ -76,7 +93,7 @@ exports.update = async (req, res, next) => {
     const user = await User.findByIdAndUpdate(
       ReqUser.id,
       { $set: updatedUser },
-      { new: true }
+      { returnDocument: 'after' }
     );
 
     res.status(200).json({
@@ -104,7 +121,7 @@ exports.remove = async (req, res, next) => {
 
     await Promise.all([
       Article.deleteMany({ author: req.user.id }),
-      User.findOneAndRemove({ _id: ReqUser.id }),
+      User.findOneAndDelete({ _id: ReqUser.id }),
     ]);
     return res.status(200).json({
       user: '',
@@ -123,8 +140,8 @@ exports.remove = async (req, res, next) => {
  */
 exports.addFollowing = async (req, res, next) => {
   try {
-    await User.findByIdAndUpdate(req.body.userId, {
-      $push: { following: req.body.followId },
+    await User.findByIdAndUpdate(req.user._id, {
+      $addToSet: { following: req.body.followId },
     });
 
     next();
@@ -136,22 +153,23 @@ exports.addFollowing = async (req, res, next) => {
 /**
  * Add Follower to user profile.
  */
-exports.addFollower = async (req, res) => {
+exports.addFollower = async (req, res, next) => {
   try {
     const user = await User.findByIdAndUpdate(
       req.body.followId,
-      { $push: { followers: req.body.userId } },
-      { new: true }
+      { $addToSet: { followers: req.user._id } },
+      { returnDocument: 'after' }
     )
-      .populate('articles')
+      .select(User.PUBLIC_FIELDS)
+      .populate(PUBLISHED_ARTICLES)
       .exec();
 
     return res.status(201).json({
-      userId: req.body.userId,
+      userId: req.user.id,
       followId: req.body.followId,
       user,
       message: {
-        msgBody: `${req.body.userId} start following ${req.body.followId} `,
+        msgBody: `${req.user.id} start following ${req.body.followId} `,
         msgError: false,
       },
     });
@@ -165,7 +183,7 @@ exports.addFollower = async (req, res) => {
  */
 exports.removeFollowing = async (req, res, next) => {
   try {
-    await User.findByIdAndUpdate(req.body.userId, {
+    await User.findByIdAndUpdate(req.user._id, {
       $pull: { following: req.body.unfollowId },
     });
     next();
@@ -176,22 +194,23 @@ exports.removeFollowing = async (req, res, next) => {
 /**
  * Remove Follower to user profile.
  */
-exports.removeFollower = async (req, res) => {
+exports.removeFollower = async (req, res, next) => {
   try {
     const user = await User.findByIdAndUpdate(
       req.body.unfollowId,
-      { $pull: { followers: req.body.userId } },
-      { new: true }
+      { $pull: { followers: req.user._id } },
+      { returnDocument: 'after' }
     )
-      .populate('articles')
+      .select(User.PUBLIC_FIELDS)
+      .populate(PUBLISHED_ARTICLES)
       .exec();
 
     return res.status(201).json({
-      userId: req.body.userId,
+      userId: req.user.id,
       unfollowId: req.body.unfollowId,
       user,
       message: {
-        msgBody: `${req.body.userId} unfollowed ${req.body.unfollowId} `,
+        msgBody: `${req.user.id} unfollowed ${req.body.unfollowId} `,
         msgError: false,
       },
     });

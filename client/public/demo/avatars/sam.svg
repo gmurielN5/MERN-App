@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200">
+  <title>Abstract: rising arches</title>
+  <rect width="200" height="200" fill="#151515"/>
+  <path d="M25 200v-75a75 75 0 0 1 150 0v75z" fill="#dde0d0"/>
+  <path d="M50 200v-75a50 50 0 0 1 100 0v75z" fill="#f24d2e"/>
+  <path d="M75 200v-75a25 25 0 0 1 50 0v75z" fill="#0b9bd0"/>
+</svg>

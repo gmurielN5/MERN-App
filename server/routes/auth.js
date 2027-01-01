@@ -10,6 +10,14 @@ const { check, body } = require('express-validator');
 
 const AuthRouter = express.Router();
 
+const duplicateAccount = (res, field) =>
+  res.status(400).json({
+    message: {
+      msgBody: `An account with this ${field} already exists.`,
+      msgError: true,
+    },
+  });
+
 // add a logout route
 
 AuthRouter.post(
@@ -27,45 +35,30 @@ AuthRouter.post(
             msgError: true,
           },
         });
-      const user = await UserModel.findOne(
-        { email, username },
-        (err, user) => {
-          if (err) {
-            const error = new Error('An error occurred.');
-            return next(error);
-          }
-          if (user) {
-            return res.status(400).json({
-              message: {
-                msgBody: 'An account with this email already exists.',
-                msgError: true,
-              },
-            });
-          }
-          const newUser = new UserModel({
-            email,
-            password,
-            username,
-          });
-          newUser.save((err) => {
-            if (err)
-              res.status(500).json({
-                message: {
-                  msgBody: 'Error has occured',
-                  msgError: true,
-                },
-              });
-            else
-              res.status(201).json({
-                message: {
-                  msgBody: 'account succesfully created',
-                  msgError: false,
-                },
-              });
-          });
-        }
-      );
+
+      const existing = await UserModel.findOne({
+        $or: [{ email }, { username }],
+      });
+      if (existing) {
+        const sameEmail = existing.email === email.toLowerCase();
+        return duplicateAccount(res, sameEmail ? 'email' : 'username');
+      }
+
+      await new UserModel({ email, password, username }).save();
+      return res.status(201).json({
+        message: {
+          msgBody: 'account succesfully created',
+          msgError: false,
+        },
+      });
     } catch (error) {
+      // Two identical signups at the same time: the unique index rejects one
+      if (error.code === 11000) {
+        return duplicateAccount(
+          res,
+          error.keyPattern?.email ? 'email' : 'username'
+        );
+      }
       return next(error);
     }
   }

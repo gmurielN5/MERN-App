@@ -1,25 +1,22 @@
 import { userAxios } from './AuthService';
+import { getErrorMessage } from '../util';
 
-const apiURL = process.env.REACT_APP_API_URL;
+const apiURL = import.meta.env.VITE_API_URL;
 
-export const getProfile = async (userId, dispatch, didCancel) => {
+export const getProfile = async (userId, dispatch) => {
   dispatch({ type: 'LOADING' });
   try {
     const response = await userAxios.get(`${apiURL}/user/${userId}`);
-    if (!didCancel) {
-      dispatch({
-        type: 'USER_SUCCESS',
-        payload: {
-          user: response.data,
-        },
-      });
-    }
+    dispatch({
+      type: 'USER_SUCCESS',
+      payload: {
+        user: response.data,
+      },
+    });
   } catch (error) {
-    if (!didCancel) {
-      dispatch({
-        type: 'ERROR',
-      });
-    }
+    dispatch({
+      type: 'ERROR',
+    });
   }
 };
 
@@ -42,7 +39,7 @@ export const updateProfile = async (userId, newInput, dispatch) => {
   } catch (error) {
     dispatch({
       type: 'ERROR_MSG',
-      payload: error.response.data.message,
+      payload: getErrorMessage(error),
     });
   }
 };
@@ -65,15 +62,12 @@ export const deleteUser = async (userId, dispatch) => {
   } catch (error) {
     dispatch({
       type: 'ERROR_MSG',
-      payload: error.response.data.message,
+      payload: getErrorMessage(error),
     });
   }
 };
 
 export const follow = async (userId, followId, dispatch) => {
-  dispatch({
-    type: 'LOADING',
-  });
   try {
     const response = await userAxios.put(
       `${apiURL}/user/user/follow`,
@@ -93,15 +87,12 @@ export const follow = async (userId, followId, dispatch) => {
   } catch (error) {
     dispatch({
       type: 'ERROR_MSG',
-      payload: error.response.data.message,
+      payload: getErrorMessage(error),
     });
   }
 };
 
 export const unfollow = async (userId, unfollowId, dispatch) => {
-  dispatch({
-    type: 'LOADING',
-  });
   try {
     const response = await userAxios.put(
       `${apiURL}/user/user/unfollow`,
@@ -121,7 +112,7 @@ export const unfollow = async (userId, unfollowId, dispatch) => {
   } catch (error) {
     dispatch({
       type: 'ERROR_MSG',
-      payload: error.response.data.message,
+      payload: getErrorMessage(error),
     });
   }
 };

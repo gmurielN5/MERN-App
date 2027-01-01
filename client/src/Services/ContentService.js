@@ -1,54 +1,55 @@
 import { userAxios } from './AuthService';
+import { getErrorMessage } from '../util';
 
-const apiURL = process.env.REACT_APP_API_URL;
+const apiURL = import.meta.env.VITE_API_URL;
 
 // GET REQUEST : '/public' get all articles
-export const listNewsFeed = async (dispatch, didCancel) => {
+export const listNewsFeed = async (dispatch) => {
   dispatch({ type: 'LOADING' });
   try {
     const response = await userAxios.get(`${apiURL}/public`);
-    if (!didCancel) {
-      dispatch({
-        type: 'GET_INITIAL_CONTENT_SUCCESS',
-        payload: {
-          articles: response.data.articles,
-          users: response.data.users,
-          topics: response.data.topics,
-        },
-      });
-    }
+    dispatch({
+      type: 'GET_INITIAL_CONTENT_SUCCESS',
+      payload: {
+        articles: response.data.articles,
+        users: response.data.users,
+        topics: response.data.topics,
+      },
+    });
   } catch (error) {
-    if (!didCancel) {
-      dispatch({
-        type: 'ERROR',
-      });
-    }
+    dispatch({
+      type: 'ERROR',
+    });
   }
 };
 
 // GET : '/dashboard/feed/:userId' get news feed by user
-export const listFollowing = async (userId, dispatch, didCancel) => {
+export const listFollowing = async (userId, dispatch) => {
   dispatch({ type: 'LOADING' });
   try {
     const response = await userAxios.get(
       `${apiURL}/dashboard/following/${userId}`
     );
 
-    if (!didCancel) {
-      dispatch({
-        type: 'GET_CONTENT_SUCCESS',
-        payload: {
-          articles: response.data.articles,
-        },
-      });
-    }
+    dispatch({
+      type: 'GET_CONTENT_SUCCESS',
+      payload: {
+        articles: response.data.articles,
+      },
+    });
   } catch (error) {
-    if (!didCancel) {
-      dispatch({
-        type: 'ERROR',
-      });
-    }
+    dispatch({
+      type: 'ERROR',
+    });
   }
+};
+
+// GET : '/dashboard/search' published articles matching a text
+export const searchArticles = async (query) => {
+  const response = await userAxios.get(
+    `${apiURL}/dashboard/search?q=${encodeURIComponent(query)}`
+  );
+  return response.data.articles;
 };
 
 // add article
@@ -66,12 +67,42 @@ export const addPost = async (userId, newitem, dispatch) => {
         message: response.data.message,
       },
     });
+    return response;
   } catch (error) {
     dispatch({
       type: 'ERROR_MSG',
-      payload: error.response.data.message,
+      payload: getErrorMessage(error),
     });
   }
+};
+
+// POST : '/dashboard/article/image' returns the address of the uploaded image
+export const uploadImage = async (file, dispatch) => {
+  const formdata = new FormData();
+  formdata.append('image', file);
+  try {
+    const response = await userAxios.post(
+      `${apiURL}/dashboard/article/image`,
+      formdata
+    );
+    return response.data.url;
+  } catch (error) {
+    dispatch({ type: 'ERROR_MSG', payload: getErrorMessage(error) });
+  }
+};
+
+// Saves a draft in the background: no loading screen and no message.
+// Throws when it fails. Returns the saved article.
+export const autosaveDraft = async ({ _id, userId }, formdata, dispatch) => {
+  const response = _id
+    ? await userAxios.put(`${apiURL}/dashboard/${_id}`, formdata)
+    : await userAxios.post(`${apiURL}/dashboard/${userId}`, formdata);
+  const { article } = response.data;
+  dispatch({
+    type: _id ? 'EDIT_CONTENT_SUCCESS' : 'ADD_CONTENT_SUCCESS',
+    payload: { id: article._id, article, message: null },
+  });
+  return article;
 };
 
 // Update article
@@ -92,10 +123,11 @@ export const updatePost = async (articleId, newInput, dispatch) => {
         message: response.data.message,
       },
     });
+    return response;
   } catch (error) {
     dispatch({
       type: 'ERROR_MSG',
-      payload: error.response.data.message,
+      payload: getErrorMessage(error),
     });
   }
 };
@@ -116,16 +148,13 @@ export const deletePost = async (articleId, dispatch) => {
   } catch (error) {
     dispatch({
       type: 'ERROR_MSG',
-      payload: error.response.data.message,
+      payload: getErrorMessage(error),
     });
   }
 };
 
 // Add likes
 export const addLike = async (userId, articleId, dispatch) => {
-  dispatch({
-    type: 'LOADING',
-  });
   try {
     const response = await userAxios.put(
       `${apiURL}/dashboard/article/like`,
@@ -146,16 +175,13 @@ export const addLike = async (userId, articleId, dispatch) => {
   } catch (error) {
     dispatch({
       type: 'ERROR',
-      payload: error.response.data.message,
+      payload: getErrorMessage(error),
     });
   }
 };
 
 // Unlikes
 export const unLike = async (userId, articleId, dispatch) => {
-  dispatch({
-    type: 'LOADING',
-  });
   try {
     const response = await userAxios.put(
       `${apiURL}/dashboard/article/unlike`,
@@ -176,7 +202,7 @@ export const unLike = async (userId, articleId, dispatch) => {
   } catch (error) {
     dispatch({
       type: 'ERROR',
-      payload: error.response.data.message,
+      payload: getErrorMessage(error),
     });
   }
 };

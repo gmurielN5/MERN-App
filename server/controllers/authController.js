@@ -1,4 +1,3 @@
-const { response } = require('express');
 const passport = require('passport');
 const localStrategy = require('passport-local').Strategy;
 const JWTstrategy = require('passport-jwt').Strategy;
@@ -62,13 +61,3 @@ passport.use(
     }
   )
 );
-
-passport.serializeUser((user, done) => {
-  done(null, user.id);
-});
-
-passport.deserializeUser((id, done) => {
-  models.user.findOne(id, (err, user) => {
-    done(err, user);
-  });
-});

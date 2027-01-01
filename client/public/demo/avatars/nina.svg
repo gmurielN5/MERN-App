@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200">
+  <title>Abstract: four leaves</title>
+  <rect width="200" height="200" fill="#f24d2e"/>
+  <path d="M100 100V35H75a40 40 0 0 0-40 40v25z" fill="#dde0d0" transform="rotate(45 100 100)"/>
+  <path d="M100 100V35H75a40 40 0 0 0-40 40v25z" fill="#151515" transform="rotate(135 100 100)"/>
+  <path d="M100 100V35H75a40 40 0 0 0-40 40v25z" fill="#dde0d0" transform="rotate(225 100 100)"/>
+  <path d="M100 100V35H75a40 40 0 0 0-40 40v25z" fill="#151515" transform="rotate(315 100 100)"/>
+  <circle cx="100" cy="100" r="20" fill="#0b9bd0"/>
+</svg>
