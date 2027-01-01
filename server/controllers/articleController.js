@@ -84,6 +84,45 @@ exports.listNewsFeed = async (req, res, next) => {
   }
 }
 
+// Search published articles by title, subtitle, text or author name
+exports.search = async (req, res, next) => {
+  try {
+    const query = typeof req.query.q === "string" ? req.query.q.trim() : ""
+    if (!query || query.length > 100) {
+      return res.status(400).json({
+        message: {
+          msgBody: "Enter between 1 and 100 characters to search",
+          msgError: true,
+        },
+      })
+    }
+
+    // Escape special characters, so the text is matched literally
+    const text = new RegExp(query.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i")
+    const authors = await User.find({ username: text }).distinct("_id")
+    const articles = await Article.find({
+      status: "Published",
+      $or: [
+        { title: text },
+        { subtitle: text },
+        { body: text },
+        { author: { $in: authors } },
+      ],
+    })
+      .sort({ publishedDate: -1 })
+      .limit(20)
+      .populate("author", User.PUBLIC_FIELDS)
+      .exec()
+
+    return res.status(200).json({
+      articles,
+      message: { msgBody: "articles succesfully fetched", msgError: false },
+    })
+  } catch (error) {
+    return next(error)
+  }
+}
+
 exports.listFollowing = async (req, res, next) => {
   try {
     const articles = await Article.find({

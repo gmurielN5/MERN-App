@@ -1,5 +1,5 @@
 import '@testing-library/jest-dom';
-import { render, screen, waitFor } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 
@@ -217,5 +217,64 @@ describe('likes, follows and missing articles', () => {
     await waitFor(() =>
       expect(screen.queryByText('Loading')).not.toBeInTheDocument()
     );
+  });
+});
+
+describe('search', () => {
+  const searchFor = async (text) => {
+    const input = await screen.findByLabelText('Search articles');
+    userEvent.clear(input);
+    userEvent.type(input, `${text}{enter}`);
+  };
+
+  test('shows matching articles from the dashboard search bar', async () => {
+    localStorage.setItem('token', 'valid');
+    api['GET /dashboard/search?q=C%2B%2B%20%26%20you'] = () =>
+      ok({ articles: [{ ...post, _id: 'found', title: 'C++ & you' }] });
+    openApp('/dashboard');
+    await screen.findByText('Hello world');
+    await searchFor('C++ & you');
+
+    expect(
+      await screen.findByText('Results for “C++ & you”')
+    ).toBeInTheDocument();
+    expect(await screen.findByText('C++ & you')).toBeInTheDocument();
+    expect(screen.queryByText('Hello world')).not.toBeInTheDocument();
+  });
+
+  test('works from a link and says when nothing matches', async () => {
+    api['GET /dashboard/search?q=nothing'] = () => ok({ articles: [] });
+    openApp('/search?q=nothing');
+    expect(await screen.findByText(/No articles found/)).toBeInTheDocument();
+    expect(screen.getByLabelText('Search articles')).toHaveValue('nothing');
+  });
+
+  test('ignores a slow response from an earlier search', async () => {
+    let finishSlowSearch;
+    api['GET /dashboard/search?q=slow'] = () =>
+      new Promise((resolve) => {
+        finishSlowSearch = () =>
+          resolve({
+            data: { articles: [{ ...post, title: 'Slow result' }] },
+          });
+      });
+    api['GET /dashboard/search?q=fast'] = () =>
+      ok({ articles: [{ ...post, title: 'Fast result' }] });
+    openApp('/search?q=slow');
+    await searchFor('fast');
+    await screen.findByText('Fast result');
+
+    await act(async () => finishSlowSearch());
+    expect(screen.getByText('Fast result')).toBeInTheDocument();
+    expect(screen.queryByText('Slow result')).not.toBeInTheDocument();
+  });
+
+  test('shows an error when the search fails', async () => {
+    api['GET /dashboard/search?q=react'] = () =>
+      Promise.reject(new Error('Network Error'));
+    openApp('/search?q=react');
+    expect(
+      await screen.findByText('Something went wrong. Please try again.')
+    ).toBeInTheDocument();
   });
 });

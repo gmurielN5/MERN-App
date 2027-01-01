@@ -44,6 +44,14 @@ export const listFollowing = async (userId, dispatch) => {
   }
 };
 
+// GET : '/dashboard/search' published articles matching a text
+export const searchArticles = async (query) => {
+  const response = await userAxios.get(
+    `${apiURL}/dashboard/search?q=${encodeURIComponent(query)}`
+  );
+  return response.data.articles;
+};
+
 // add article
 export const addPost = async (userId, newitem, dispatch) => {
   dispatch({ type: 'LOADING' });

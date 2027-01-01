@@ -8,11 +8,18 @@ const {
 } = require("./helpers")
 const User = require("../models/user")
 const Topic = require("../models/topic")
+const Article = require("../models/article")
 
 beforeAll(startDatabase, 60000)
 afterAll(stopDatabase)
 
-beforeEach(() => Promise.all([User.deleteMany({}), Topic.deleteMany({})]))
+beforeEach(() =>
+  Promise.all([
+    User.deleteMany({}),
+    Topic.deleteMany({}),
+    Article.deleteMany({}),
+  ])
+)
 
 describe("signup", () => {
   const signup = (fields) =>
@@ -64,5 +71,50 @@ describe("topics", () => {
     const alice = await createAccount("alice")
     await create().set("Authorization", alice.auth).expect(201)
     expect(await Topic.countDocuments()).toBe(1)
+  })
+})
+
+describe("search", () => {
+  const search = (q) => request(app).get("/dashboard/search").query({ q })
+  const titles = (res) => res.body.articles.map((article) => article.title)
+
+  beforeEach(async () => {
+    const alice = await createAccount("alice")
+    const bob = await createAccount("bob")
+    await Article.create([
+      {
+        title: "Learning React",
+        subtitle: "Hooks first",
+        body: "State and effects",
+        status: "Published",
+        author: alice.id,
+      },
+      { title: "C++ (basics)", status: "Published", author: bob.id },
+      { title: "React secrets", status: "Draft", author: alice.id },
+    ])
+  })
+
+  test.each([
+    ["title", "react"],
+    ["subtitle", "HOOKS"],
+    ["text", "effects"],
+    ["author", "alice"],
+  ])("finds published articles by %s, but never drafts", async (_, q) => {
+    const res = await search(q).expect(200)
+    expect(titles(res)).toEqual(["Learning React"])
+    expect(res.body.articles[0].author.username).toBe("alice")
+    expect(res.body.articles[0].author).not.toHaveProperty("email")
+    expect(res.body.articles[0].author).not.toHaveProperty("password")
+  })
+
+  test("treats special characters as plain text", async () => {
+    expect(titles(await search("C++ (").expect(200))).toEqual(["C++ (basics)"])
+    expect(titles(await search(".*").expect(200))).toEqual([])
+  })
+
+  test("rejects empty, too long or malformed searches", async () => {
+    await search("  ").expect(400)
+    await search("a".repeat(101)).expect(400)
+    await request(app).get("/dashboard/search?q[$ne]=x").expect(400)
   })
 })

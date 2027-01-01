@@ -21,6 +21,9 @@ ContentRouter.get("/topic", topicCtrl.topic_list)
 
 //ARTICLES ROUTES
 
+// Search published articles. Declared before "/:articleId", like the topics
+ContentRouter.get("/search", articleCtrl.search)
+
 //Create
 ContentRouter.route("/:userId").post(
   requireJwtAuth,
