@@ -10,13 +10,25 @@
     "install-client": "cd client && npm install",
     "server": "nodemon server.js",
     "develop": "nodemon",
-    "start": "node server.js"
+    "start": "node server.js",
+    "test": "jest"
   },
   "engines": {
     "node": "18.8.0"
   },
+  "jest": {
+    "testEnvironment": "node"
+  },
+  "config": {
+    "mongodbMemoryServer": {
+      "version": "6.0.20"
+    }
+  },
   "devDependencies": {
-    "nodemon": "^2.0.6"
+    "jest": "^29.7.0",
+    "mongodb-memory-server": "^10.1.4",
+    "nodemon": "^2.0.6",
+    "supertest": "^7.0.0"
   },
   "dependencies": {
     "bcrypt": "^5.0.0",

@@ -38,6 +38,13 @@ $ npm start
 
 Server will run on https://localhost:8000
 
+Run the API tests (they use a temporary in-memory MongoDB, downloaded on the first run)
+
+```
+$ cd server
+$ npm test
+```
+
 **Client side**
 
 ```

@@ -25,6 +25,7 @@ exports.topic_detail = async (req, res, next) => {
     const topic = await Topic.findById({ _id: req.params.id });
     const articlesByTopic = await Article.find({
       topic: req.params.id,
+      status: 'Published',
     });
     if (!topic) {
       return res.status(404).json({

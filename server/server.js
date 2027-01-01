@@ -15,19 +15,7 @@ const app = express();
 
 app.use(bodyParser.urlencoded({ extended: false }));
 app.use(bodyParser.json());
-app.use(morgan('dev'));
-
-// Connection to Database
-
-mongoose
-  .connect(process.env.DB, {
-    useNewUrlParser: true,
-    useUnifiedTopology: true,
-    // useCreateIndex: true,
-    useFindAndModify: false,
-  })
-  .then(() => console.log(`Database connected successfully`))
-  .catch((err) => console.log(err));
+if (process.env.NODE_ENV !== 'test') app.use(morgan('dev'));
 
 mongoose.Promise = global.Promise;
 
@@ -92,7 +80,22 @@ app.get('*', function (req, res) {
     path.resolve(__dirname, './client/build', 'index.html')
   );
 });
-// start the server
-app.listen(PORT, () => {
-  console.log(`Server running on port ${process.env.PORT}`);
-});
+
+// Connect and listen only when run directly, so tests can import the app
+if (require.main === module) {
+  mongoose
+    .connect(process.env.DB, {
+      useNewUrlParser: true,
+      useUnifiedTopology: true,
+      // useCreateIndex: true,
+      useFindAndModify: false,
+    })
+    .then(() => console.log(`Database connected successfully`))
+    .catch((err) => console.log(err));
+
+  app.listen(PORT, () => {
+    console.log(`Server running on port ${PORT}`);
+  });
+}
+
+module.exports = app;

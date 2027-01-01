@@ -2,13 +2,29 @@ const Article = require("../models/article")
 const User = require("../models/user")
 const Topic = require("../models/topic")
 
+const isAuthor = (article, user) =>
+  Boolean(user) && article.author.equals(user._id)
+
+// Articles a user may interact with: published ones and their own drafts
+const visibleTo = (user, articleId) => ({
+  _id: articleId,
+  $or: [{ status: "Published" }, { author: user._id }],
+})
+
+const forbidden = (res) =>
+  res
+    .status(403)
+    .json({ message: { msgBody: "Authorization denied", msgError: true } })
+
+const notFound = (res) =>
+  res
+    .status(404)
+    .json({ message: { msgBody: "Article not found", msgError: true } })
+
 exports.articleByID = async (req, res, next, id) => {
   try {
     const article = await Article.findById(id)
-    if (!article)
-      return res
-        .status(404)
-        .json({ message: { msgBody: "Article not found", msgError: true } })
+    if (!article) return notFound(res)
 
     req.article = article
     next()
@@ -18,16 +34,19 @@ exports.articleByID = async (req, res, next, id) => {
 }
 
 exports.create = async (req, res, next) => {
-  const newArticle = new Article(req.body)
+  if (!req.profile._id.equals(req.user._id)) return forbidden(res)
+
+  const { title, subtitle, body, status, topic } = req.body
+  const newArticle = new Article({ title, subtitle, body, status, topic })
   let imgPath = null
   if (req.file) {
     imgPath = req.file.path
   }
   newArticle.img = imgPath
-  newArticle.author = req.profile
+  newArticle.author = req.user._id
 
   try {
-    await User.findByIdAndUpdate(req.profile._id, {
+    await User.findByIdAndUpdate(req.user._id, {
       $push: { articles: newArticle },
     })
     const article = await newArticle.save()
@@ -43,22 +62,13 @@ exports.create = async (req, res, next) => {
 exports.listNewsFeed = async (req, res, next) => {
   try {
     // retrieve most popular and addField
-    const articles = await Article.aggregate([
-      { $match: { status: "Published" } },
-      { $sort: { publishedDate: -1 } },
-      { $limit: 6 },
-      {
-        $lookup: {
-          from: "users",
-          localField: "author",
-          foreignField: "_id",
-          as: "author",
-        },
-      },
-      { $unwind: "$author" },
-    ])
+    const articles = await Article.find({ status: "Published" })
+      .sort({ publishedDate: -1 })
+      .limit(6)
+      .populate("author", User.PUBLIC_FIELDS)
+      .exec()
     //aggregate thought User to get only user who published and sort most liked limit to 8
-    const users = await User.find()
+    const users = await User.find().select(User.PUBLIC_FIELDS)
 
     //aggregate thought Topic to get only topics with most articles
     const topics = await Topic.find()
@@ -78,6 +88,7 @@ exports.listFollowing = async (req, res, next) => {
   try {
     const articles = await Article.find({
       author: { $in: req.profile.following },
+      status: "Published",
     })
       .sort({ publishedDate: -1 })
       .exec()
@@ -114,7 +125,17 @@ exports.listByUser = async (req, res, next) => {
 exports.read_article = async (req, res, next) => {
   const article = req.article
   try {
-    const user = await User.findById(article.author).populate("articles").exec()
+    const ownArticle = isAuthor(article, req.user)
+    // 404 rather than 403, so the existence of a draft is not revealed
+    if (article.status !== "Published" && !ownArticle) return notFound(res)
+
+    const user = await User.findById(article.author)
+      .select(User.PUBLIC_FIELDS)
+      .populate({
+        path: "articles",
+        match: ownArticle ? {} : { status: "Published" },
+      })
+      .exec()
 
     return res.status(201).json({
       user,
@@ -127,6 +148,8 @@ exports.read_article = async (req, res, next) => {
 }
 
 exports.update_article = async (req, res, next) => {
+  if (!isAuthor(req.article, req.user)) return forbidden(res)
+
   const id = req.article._id
   try {
     let imgPath = null
@@ -178,10 +201,7 @@ exports.delete_article = async (req, res, next) => {
   const id = req.article.id
 
   try {
-    if (user !== req.user.id)
-      return res.status(400).json({
-        message: { msgBody: "Authorization denied", msgError: true },
-      })
+    if (!isAuthor(req.article, req.user)) return forbidden(res)
 
     const updatedUser = await User.findByIdAndUpdate(
       user,
@@ -204,15 +224,17 @@ exports.delete_article = async (req, res, next) => {
 
 exports.like = async (req, res, next) => {
   try {
-    let article = await Article.findByIdAndUpdate(
-      req.body.articleId,
-      { $push: { likes: req.body.userId } },
+    let article = await Article.findOneAndUpdate(
+      visibleTo(req.user, req.body.articleId),
+      { $addToSet: { likes: req.user._id } },
       { new: true }
     )
-      .populate("author")
+      .populate("author", User.PUBLIC_FIELDS)
       .exec()
+    if (!article) return notFound(res)
+
     return res.status(201).json({
-      userId: req.body.userId,
+      userId: req.user.id,
       article,
       message: { msgBody: "article liked", msgError: false },
     })
@@ -223,15 +245,17 @@ exports.like = async (req, res, next) => {
 
 exports.unlike = async (req, res, next) => {
   try {
-    let article = await Article.findByIdAndUpdate(
-      req.body.articleId,
-      { $pull: { likes: req.body.userId } },
+    let article = await Article.findOneAndUpdate(
+      visibleTo(req.user, req.body.articleId),
+      { $pull: { likes: req.user._id } },
       { new: true }
     )
-      .populate("author")
+      .populate("author", User.PUBLIC_FIELDS)
       .exec()
+    if (!article) return notFound(res)
+
     return res.status(201).json({
-      userId: req.body.userId,
+      userId: req.user.id,
       article,
       message: { msgBody: "article unliked", msgError: false },
     })

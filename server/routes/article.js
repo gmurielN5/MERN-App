@@ -1,6 +1,7 @@
 const express = require("express")
 const ContentRouter = express.Router()
 const requireJwtAuth = require("../Middleware/RequireJWAuth")
+const optionalJwtAuth = require("../Middleware/OptionalJwtAuth")
 const parser = require("../Middleware/Cloudinary")
 
 const articleCtrl = require("../controllers/articleController")
@@ -27,7 +28,7 @@ ContentRouter.route("/following/:userId").get(
 
 //Get/Update/Delete article by id
 ContentRouter.route("/:articleId")
-  .get(articleCtrl.read_article)
+  .get(optionalJwtAuth, articleCtrl.read_article)
   .put(requireJwtAuth, parser.single("img"), articleCtrl.update_article)
   .delete(requireJwtAuth, articleCtrl.delete_article)
 

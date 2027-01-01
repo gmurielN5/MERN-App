@@ -57,4 +57,8 @@ userSchema.methods.isValidPassword = async function (passwordAttempt) {
   return compare
 }
 
+// Fields that are safe to show to other users (no email, password or isAdmin)
+userSchema.statics.PUBLIC_FIELDS =
+  "username avatar about articles following followers topics"
+
 module.exports = mongoose.model("User", userSchema)
