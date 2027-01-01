@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import { EditorContent, useEditor } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
 import Image from '@tiptap/extension-image';
@@ -49,12 +49,16 @@ const initialContent = (article) => {
     : article.body;
 };
 
+// The editor adds an empty last line by itself: that is not a change
+const withoutLastLine = (html) => html.replace(/(<p><\/p>)+$/, '');
+
 const imagesIn = (data) =>
   [...(data?.files ?? [])].filter((file) => file.type.startsWith('image/'));
 
 // `onChange` receives the HTML. `uploadImage` returns the address of the
 // uploaded file, or nothing when the upload failed.
 const RichTextEditor = ({ article, onChange, uploadImage }) => {
+  const lastText = useRef('');
   const editor = useEditor({
     extensions: EXTENSIONS,
     content: initialContent(article),
@@ -83,7 +87,15 @@ const RichTextEditor = ({ article, onChange, uploadImage }) => {
         return addImages(images);
       },
     },
-    onUpdate: ({ editor }) => onChange(editor.getHTML()),
+    onCreate: ({ editor }) => {
+      lastText.current = withoutLastLine(editor.getHTML());
+    },
+    onUpdate: ({ editor }) => {
+      const html = editor.getHTML();
+      if (withoutLastLine(html) === lastText.current) return;
+      lastText.current = withoutLastLine(html);
+      onChange(html);
+    },
   });
 
   const addImage = async (file) => {

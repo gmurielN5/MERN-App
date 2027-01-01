@@ -97,6 +97,29 @@ test("older plain text articles can still be found and are left alone", async ()
   expect(res.body.article).not.toHaveProperty("bodyText")
 })
 
+test("publishing a draft sets its date, and editing it later does not", async () => {
+  const started = new Date("2020-01-01")
+  const draft = await Article.create({
+    title: "Draft",
+    publishedDate: started,
+    author: alice.id,
+  })
+  const update = async (fields) => {
+    const res = await request(app)
+      .put(`/dashboard/${draft.id}`)
+      .set("Authorization", alice.auth)
+      .send(fields)
+      .expect(201)
+    return new Date(res.body.article.publishedDate)
+  }
+  expect(await update({ title: "Autosaved", status: "Draft" })).toEqual(started)
+  const published = await update({ status: "Published" })
+  expect(Date.now() - published).toBeLessThan(60000)
+  expect(await update({ title: "Edited", status: "Published" })).toEqual(
+    published
+  )
+})
+
 test("a subtitle and text can be cleared", async () => {
   const article = await publish("<p>Text</p>")
   const res = await request(app)

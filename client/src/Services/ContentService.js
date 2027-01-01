@@ -91,6 +91,20 @@ export const uploadImage = async (file, dispatch) => {
   }
 };
 
+// Saves a draft in the background: no loading screen and no message.
+// Throws when it fails. Returns the saved article.
+export const autosaveDraft = async ({ _id, userId }, formdata, dispatch) => {
+  const response = _id
+    ? await userAxios.put(`${apiURL}/dashboard/${_id}`, formdata)
+    : await userAxios.post(`${apiURL}/dashboard/${userId}`, formdata);
+  const { article } = response.data;
+  dispatch({
+    type: _id ? 'EDIT_CONTENT_SUCCESS' : 'ADD_CONTENT_SUCCESS',
+    payload: { id: article._id, article, message: null },
+  });
+  return article;
+};
+
 // Update article
 export const updatePost = async (articleId, newInput, dispatch) => {
   dispatch({

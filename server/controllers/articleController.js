@@ -208,6 +208,14 @@ exports.update_article = async (req, res, next) => {
       img: req.file?.path,
       ...bodyFields(req.body.body),
     }
+    // The date readers see is when the article went live, not when the draft
+    // was started
+    if (
+      req.article.status === "Draft" &&
+      updatedArticle.status === "Published"
+    ) {
+      updatedArticle.publishedDate = new Date()
+    }
 
     const article = await Article.findByIdAndUpdate(
       id,

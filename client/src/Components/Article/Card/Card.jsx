@@ -39,7 +39,7 @@ const CardPost = ({ article, author, dispatch, thumbnail }) => {
               )}
               <CardBody className="p-0">
                 <CardTitle tag="h4" className={className}>
-                  {article.title}
+                  {article.title || "Untitled"}
                 </CardTitle>
                 {thumbnail ? null : (
                   <>

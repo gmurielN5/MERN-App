@@ -12,6 +12,7 @@ A blogging platform inspired by Medium, built with MongoDB, Express, React and N
 
 - **Accounts:** sign up, log in, edit your profile and avatar, delete your account
 - **Stories:** write, edit and delete articles with a cover image, as drafts or published
+- **Autosave:** drafts are saved as you write, and changes to published articles wait until you publish them
 - **Editor:** write the way it will be read, with headings, lists, quotes, links, images, YouTube videos and code blocks
 - **Social:** follow writers, like articles, and filter your feed to the people you follow
 - **Search:** find published articles by title, text or author

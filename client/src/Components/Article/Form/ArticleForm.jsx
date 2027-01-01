@@ -4,29 +4,57 @@ import { Button, Container, Form } from 'reactstrap';
 import { AuthContext } from '../../../Context/AuthContext';
 import {
   addPost,
+  autosaveDraft,
   updatePost,
   uploadImage,
 } from '../../../Services/ContentService';
 import GrowingInput from '../../Editor/GrowingInput';
 import RichTextEditor from '../../Editor/RichTextEditor';
+import { findChanges, forgetChanges, keepChanges } from './localChanges';
+import { useAutosave } from './useAutosave';
 
 //get topic list for article category
 
-// Writes a new article, or edits the given one
-const ArticleForm = ({ article, onSaved, onCancel }) => {
+const isBlank = (html) => !html || html === '<p></p>';
+
+const getStatusText = (isDraft, autosave, hasLocalChanges) => {
+  if (autosave === 'failed') return 'Not saved. Trying again soon…';
+  if (!isDraft) return hasLocalChanges ? 'Changes not published yet' : 'Published';
+  if (autosave === 'saving') return 'Saving…';
+  return autosave === 'saved' ? 'Draft saved' : 'Draft';
+};
+
+// Writes a new article, or edits the given one. `onCreated` is called when a
+// new article is first saved by itself.
+const ArticleForm = ({ article, onCreated, onSaved, onCancel }) => {
   const { store, dispatch } = useContext(AuthContext);
-  const [title, setTitle] = useState(article?.title ?? '');
-  const [subtitle, setSubtitle] = useState(article?.subtitle ?? '');
+  const [restored] = useState(() => findChanges(article));
+  const [saved, setSaved] = useState(article); // as it is on the server
+  const [title, setTitle] = useState(
+    restored?.title ?? article?.title ?? ''
+  );
+  const [subtitle, setSubtitle] = useState(
+    restored?.subtitle ?? article?.subtitle ?? ''
+  );
   const [cover, setCover] = useState(null); // { file, preview }
   const [progress, setProgress] = useState(''); // what we are waiting for
   const [error, setError] = useState('');
-  const body = useRef(); // stays undefined until the text changes
+  const body = useRef(restored?.body); // undefined until the text changes
+  const latestSaved = useRef(article); // like `saved`, for code that waits
+  const isMounted = useRef(true);
   const coverInput = useRef(null);
   const navigate = useNavigate();
 
   const hasTitle = title.trim() !== ''; // needed to publish
   const isDraft = article?.status !== 'Published';
-  const coverSrc = cover?.preview ?? article?.img;
+  const coverSrc = cover?.preview ?? saved?.img;
+
+  useEffect(() => {
+    isMounted.current = true;
+    return () => {
+      isMounted.current = false;
+    };
+  }, []);
 
   // Free the memory used by a preview once it is replaced
   useEffect(() => {
@@ -35,7 +63,51 @@ const ArticleForm = ({ article, onSaved, onCancel }) => {
 
   const handleCover = (e) => {
     const [file] = e.target.files;
-    if (file) setCover({ file, preview: URL.createObjectURL(file) });
+    if (!file) return;
+    setCover({ file, preview: URL.createObjectURL(file) });
+    autosave.changed();
+  };
+
+  const getFormData = (status) => {
+    const formdata = new FormData();
+    formdata.append('title', title);
+    formdata.append('subtitle', subtitle);
+    formdata.append('status', status);
+    if (body.current !== undefined) formdata.append('body', body.current);
+    if (cover) formdata.append('img', cover.file);
+    return formdata;
+  };
+
+  const handleSaved = (newVersion) => {
+    latestSaved.current = newVersion;
+    setSaved(newVersion);
+    // Keep a cover that was chosen while this one was being saved
+    setCover((current) => (current === cover ? null : current));
+  };
+
+  const autosave = useAutosave(async () => {
+    if (!isDraft) {
+      keepChanges(article, { title, subtitle, body: body.current });
+      return;
+    }
+    const isEmpty =
+      !title.trim() && !subtitle.trim() && !cover && isBlank(body.current);
+    const isNew = !latestSaved.current;
+    if (isNew && isEmpty) return;
+
+    const newVersion = await autosaveDraft(
+      { _id: latestSaved.current?._id, userId: store.user._id },
+      getFormData('Draft'),
+      dispatch
+    );
+    handleSaved(newVersion);
+    if (isNew && isMounted.current) onCreated?.(newVersion);
+  });
+
+  const handleCancel = async () => {
+    await autosave.stop();
+    forgetChanges(article);
+    onCancel();
   };
 
   // The bar is always visible, unlike the message at the top of the page
@@ -50,21 +122,23 @@ const ArticleForm = ({ article, onSaved, onCancel }) => {
 
   const savePost = (status) =>
     showProgress('Saving…', 'Not saved. Try again.', async () => {
-      const formdata = new FormData();
-      formdata.append('title', title);
-      formdata.append('subtitle', subtitle);
-      formdata.append('status', status);
-      if (body.current !== undefined) formdata.append('body', body.current);
-      if (cover) formdata.append('img', cover.file);
+      await autosave.stop();
+      const formdata = getFormData(status);
+      // A new article may have been saved by itself already
+      const id = latestSaved.current?._id;
+      const response = id
+        ? await updatePost(id, formdata, dispatch)
+        : await addPost(store.user._id, formdata, dispatch);
+      if (!response) {
+        autosave.changed(); // still not saved
+        return false;
+      }
 
+      handleSaved(response.data.article);
       if (article) {
-        const response = await updatePost(article._id, formdata, dispatch);
-        if (!response) return false;
-        setCover(null);
+        forgetChanges(article);
         onSaved(response.data.article);
       } else {
-        const response = await addPost(store.user._id, formdata, dispatch);
-        if (!response) return false;
         navigate('/dashboard');
       }
       return true;
@@ -78,11 +152,22 @@ const ArticleForm = ({ article, onSaved, onCancel }) => {
   return (
     <Form onSubmit={handleSubmit}>
       <div className="editor-bar">
-        <span className={`me-auto ${error ? 'text-danger' : ''}`} role="status">
-          {progress || error || (isDraft ? 'Draft' : 'Published')}
+        <span
+          className={`me-auto ${
+            error || autosave.status === 'failed' ? 'text-danger' : ''
+          }`}
+          role="status"
+        >
+          {progress ||
+            error ||
+            getStatusText(
+              isDraft,
+              autosave.status,
+              restored || autosave.status === 'saved'
+            )}
         </span>
         {onCancel ? (
-          <Button color="light" type="button" onClick={onCancel}>
+          <Button color="light" type="button" onClick={handleCancel}>
             Cancel
           </Button>
         ) : null}
@@ -110,13 +195,19 @@ const ArticleForm = ({ article, onSaved, onCancel }) => {
         <GrowingInput
           label="Title"
           value={title}
-          onChange={setTitle}
+          onChange={(text) => {
+            setTitle(text);
+            autosave.changed();
+          }}
           className="title"
         />
         <GrowingInput
           label="Subtitle"
           value={subtitle}
-          onChange={setSubtitle}
+          onChange={(text) => {
+            setSubtitle(text);
+            autosave.changed();
+          }}
           className="subtitle"
         />
 
@@ -142,9 +233,14 @@ const ArticleForm = ({ article, onSaved, onCancel }) => {
         </Button>
 
         <RichTextEditor
-          article={article}
+          article={
+            restored?.body === undefined
+              ? article
+              : { ...article, body: restored.body, bodyText: '' }
+          }
           onChange={(html) => {
             body.current = html;
+            autosave.changed();
           }}
           uploadImage={(file) =>
             showProgress('Uploading image…', 'Image not uploaded. Try again.', () =>

@@ -490,6 +490,98 @@ describe('the article editor', () => {
   });
 });
 
+describe('autosave', () => {
+  const typeTitle = async (text) =>
+    userEvent.type(await screen.findByRole('textbox', { name: 'Title' }), text);
+  const titles = (fn) => fn.mock.calls.map(([form]) => form.get('title'));
+
+  beforeEach(() => localStorage.setItem('token', 'valid'));
+
+  test('a new story becomes one draft, then is updated and published', async () => {
+    const draft = { ...post, status: 'Draft', author: alice._id };
+    const create = vi.fn(() => ok({ article: draft, message: null }));
+    const update = vi.fn(() => ok({ article: draft, message: null }));
+    api['POST /dashboard/alice-id'] = create;
+    api['PUT /dashboard/post-id'] = update;
+    openApp('/dashboard/new');
+    await typeTitle('Hi');
+    expect(await screen.findByText('Draft saved')).toBeInTheDocument();
+    // Still the same form, with what was typed
+    await typeTitle(' you');
+    await waitFor(() => expect(update).toHaveBeenCalled());
+    await userEvent.click(screen.getByRole('button', { name: 'Publish' }));
+    expect(await screen.findByText('Who to follow')).toBeInTheDocument();
+
+    expect(titles(create)).toEqual(['Hi']);
+    expect(create.mock.calls[0][0].get('status')).toBe('Draft');
+    expect(titles(update).at(-1)).toBe('Hi you');
+    expect(update.mock.calls.at(-1)[0].get('status')).toBe('Published');
+  });
+
+  test('leaving the page saves straight away', async () => {
+    const create = vi.fn(() => ok({ article: post, message: null }));
+    api['POST /dashboard/alice-id'] = create;
+    openApp('/dashboard/new');
+    await typeTitle('Hi');
+    await userEvent.click(screen.getByRole('link', { name: 'Home' }));
+    await screen.findByText('Who to follow');
+    await waitFor(() => expect(titles(create)).toEqual(['Hi']));
+    // and stays on the page that was opened
+    expect(screen.getByText('Who to follow')).toBeInTheDocument();
+  });
+
+  test('an untouched new story is not saved', async () => {
+    const create = vi.fn(() => ok({ article: post, message: null }));
+    api['POST /dashboard/alice-id'] = create;
+    openApp('/dashboard/new');
+    await screen.findByRole('textbox', { name: 'Title' });
+    await userEvent.click(screen.getByRole('link', { name: 'Home' }));
+    await screen.findByText('Who to follow');
+    expect(create).not.toHaveBeenCalled();
+  });
+
+  test('says when a draft could not be saved', async () => {
+    api['POST /dashboard/alice-id'] = () => fail(500, 'Save failed');
+    openApp('/dashboard/new');
+    await typeTitle('Hi');
+    expect(
+      await screen.findByText('Not saved. Trying again soon…')
+    ).toBeInTheDocument();
+  });
+
+  test('changes to a published article are kept, but not published', async () => {
+    const own = { ...post, author: alice._id, body: 'Text' };
+    const update = vi.fn(() => ok({ article: own, message: null }));
+    api['GET /dashboard/post-id'] = () => ok({ article: own, user: alice });
+    api['PUT /dashboard/post-id'] = update;
+
+    const first = openApp('/post-id');
+    await userEvent.click(await screen.findByRole('button', { name: 'Edit' }));
+    await typeTitle('!');
+    first.unmount();
+    await waitFor(() =>
+      expect(localStorage.getItem('changes:post-id')).not.toBeNull()
+    );
+    expect(update).not.toHaveBeenCalled();
+
+    // Back later: the changes are there, until they are cancelled
+    openApp('/post-id');
+    await userEvent.click(await screen.findByRole('button', { name: 'Edit' }));
+    expect(
+      await screen.findByText('Changes not published yet')
+    ).toBeInTheDocument();
+    expect(screen.getByRole('textbox', { name: 'Title' })).toHaveValue(
+      'Hello world!'
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Edit' }));
+    expect(
+      await screen.findByRole('textbox', { name: 'Title' })
+    ).toHaveValue('Hello world');
+    expect(localStorage.getItem('changes:post-id')).toBeNull();
+  });
+});
+
 describe('likes, follows and missing articles', () => {
   test('liking while logged out goes to login without calling the API', async () => {
     openApp('/post-id');
