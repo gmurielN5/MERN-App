@@ -4,6 +4,8 @@ A blogging platform inspired by Medium, built with MongoDB, Express, React and N
 
 ![Voice home page for a logged-in user](docs/screenshots/dashboard.png)
 
+![Writing an article in the editor](docs/screenshots/editor.png)
+
 | Public home page | Article |
 | --- | --- |
 | ![Public home page](docs/screenshots/home.png) | ![Article page](docs/screenshots/article.png) |
