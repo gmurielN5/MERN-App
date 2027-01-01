@@ -43,7 +43,7 @@ const Settings = () => {
     if (problem) return;
     setFileData(file);
     const reader = new FileReader();
-    reader.onload = (e) => {
+    reader.onload = () => {
       setImgpreview(reader.result);
     };
     reader.readAsDataURL(file);

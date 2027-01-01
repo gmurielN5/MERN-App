@@ -68,6 +68,8 @@ cd server && npm test   # downloads a temporary MongoDB on the first run
 cd client && npm test
 ```
 
+`npm run lint` checks the code with ESLint in either folder. GitHub Actions runs the linter, both test suites and the client build on every push.
+
 The API tests focus on authorization: for example, that users cannot edit each other's articles, act on someone else's behalf, or see someone else's drafts, email or password hash. They also check that scripts cannot be hidden inside an article.
 
 ## Project structure

@@ -47,7 +47,7 @@ const AuthenticatedNav = () => {
 
   const toggle = () => setIsOpen(!isOpen);
 
-  const LoggoutHandler = (e) => {
+  const LoggoutHandler = () => {
     dispatch({
       type: 'USER_SUCCESS',
       payload: {

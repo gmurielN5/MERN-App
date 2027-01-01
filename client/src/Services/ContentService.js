@@ -16,7 +16,7 @@ export const listNewsFeed = async (dispatch) => {
         topics: response.data.topics,
       },
     });
-  } catch (error) {
+  } catch {
     dispatch({
       type: 'ERROR',
     });
@@ -37,7 +37,7 @@ export const listFollowing = async (userId, dispatch) => {
         articles: response.data.articles,
       },
     });
-  } catch (error) {
+  } catch {
     dispatch({
       type: 'ERROR',
     });

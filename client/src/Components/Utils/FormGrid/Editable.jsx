@@ -75,7 +75,7 @@ const Editable = ({
             <Button
               className="mt-2"
               color="light"
-              onClick={(e) => {
+              onClick={() => {
                 setEditing(false)
               }}
             >
@@ -85,7 +85,7 @@ const Editable = ({
             <Button
               className="mt-2"
               color="light"
-              onClick={(e) => {
+              onClick={() => {
                 setEditing(true)
               }}
             >

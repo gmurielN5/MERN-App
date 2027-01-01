@@ -277,11 +277,7 @@ exports.delete_article = async (req, res, next) => {
   try {
     if (!isAuthor(req.article, req.user)) return forbidden(res)
 
-    const updatedUser = await User.findByIdAndUpdate(
-      user,
-      { $pull: { articles: id } },
-      { returnDocument: "after" }
-    )
+    await User.findByIdAndUpdate(user, { $pull: { articles: id } })
     const deletedArticle = await Article.findByIdAndDelete(id)
 
     return res.status(200).json({

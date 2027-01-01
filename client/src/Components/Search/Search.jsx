@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Form, InputGroup, InputGroupText, Input } from 'reactstrap';
 import { Search } from 'react-bootstrap-icons';
@@ -8,9 +8,13 @@ export const SearchBar = () => {
   const [searchParams] = useSearchParams();
   const currentQuery = searchParams.get('q') || '';
   const [query, setQuery] = useState(currentQuery);
+  const [lastQuery, setLastQuery] = useState(currentQuery);
 
   // Keep the input in sync when going back or forward between searches
-  useEffect(() => setQuery(currentQuery), [currentQuery]);
+  if (currentQuery !== lastQuery) {
+    setLastQuery(currentQuery);
+    setQuery(currentQuery);
+  }
 
   const handleSubmit = (e) => {
     e.preventDefault();

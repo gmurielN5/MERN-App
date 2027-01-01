@@ -7,7 +7,7 @@ import {
   within,
 } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter, useNavigate } from 'react-router-dom';
 
 import App from './App';
 import { AuthContextProvider } from './Context/AuthContext';
@@ -917,6 +917,23 @@ describe('topics', () => {
   });
 });
 
+test('your stories can be filtered', async () => {
+  localStorage.setItem('token', 'valid');
+  const draft = { ...post, _id: 'draft-id', title: 'My draft', status: 'Draft' };
+  api['GET /user/alice-id'] = () => ok({ ...alice, articles: [post, draft] });
+  openApp('/dashboard/stories');
+  await screen.findByText('My draft');
+  expect(screen.getByText('Hello world')).toBeInTheDocument();
+
+  await userEvent.click(screen.getByRole('button', { name: /drafts/i }));
+  expect(screen.getByText('My draft')).toBeInTheDocument();
+  expect(screen.queryByText('Hello world')).not.toBeInTheDocument();
+
+  await userEvent.click(screen.getByRole('button', { name: /published/i }));
+  expect(screen.getByText('Hello world')).toBeInTheDocument();
+  expect(screen.queryByText('My draft')).not.toBeInTheDocument();
+});
+
 describe('search', () => {
   const searchFor = async (text) => {
     const input = await screen.findByLabelText('Search articles');
@@ -944,6 +961,29 @@ describe('search', () => {
     openApp('/search?q=nothing');
     expect(await screen.findByText(/No articles found/)).toBeInTheDocument();
     expect(screen.getByLabelText('Search articles')).toHaveValue('nothing');
+  });
+
+  test('the search box follows the back button', async () => {
+    api['GET /dashboard/search?q=one'] = () => ok({ articles: [] });
+    api['GET /dashboard/search?q=two'] = () => ok({ articles: [] });
+    const BackButton = () => {
+      const navigate = useNavigate();
+      return <button onClick={() => navigate(-1)}>Back</button>;
+    };
+    render(
+      <MemoryRouter initialEntries={['/search?q=one']}>
+        <AuthContextProvider>
+          <App />
+          <BackButton />
+        </AuthContextProvider>
+      </MemoryRouter>
+    );
+    await searchFor('two');
+    await screen.findByText('Results for “two”');
+
+    await userEvent.click(screen.getByRole('button', { name: 'Back' }));
+    await screen.findByText('Results for “one”');
+    expect(screen.getByLabelText('Search articles')).toHaveValue('one');
   });
 
   test('ignores a slow response from an earlier search', async () => {

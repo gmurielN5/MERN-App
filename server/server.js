@@ -3,7 +3,6 @@ const express = require('express');
 const cors = require('cors');
 const helmet = require('helmet');
 const mongoose = require('mongoose');
-const passport = require('passport');
 const morgan = require('morgan');
 const path = require('path');
 require('dotenv').config({ quiet: true });

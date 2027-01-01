@@ -1,9 +1,4 @@
-import React, {
-  useEffect,
-  useState,
-  useContext,
-  useCallback,
-} from 'react';
+import React, { useState, useContext } from 'react';
 import { Link } from 'react-router-dom';
 import { Container, Row, Col } from 'reactstrap';
 
@@ -24,10 +19,10 @@ const Profile = () => {
   const { store, dispatch } = useContext(AuthContext);
   const { user } = store;
 
-  const [filteredArticles, setFilteredArticles] = useState(
-    user.articles
-  );
   const [filter, setFilter] = useState();
+  const filteredArticles = filter
+    ? user.articles?.filter(FILTER_MAP[filter])
+    : user.articles;
 
   const filterList = FILTER_NAMES.map((name) => (
     <FilterButton
@@ -37,22 +32,6 @@ const Profile = () => {
       setFilter={setFilter}
     />
   ));
-
-  const handleFilter = useCallback(
-    (filteredData) => {
-      if (!filter) {
-        return filteredData;
-      }
-      const filtered = filteredData.filter(FILTER_MAP[filter]);
-      return filtered;
-    },
-    [filter]
-  );
-
-  useEffect(() => {
-    let filteredData = handleFilter(user.articles);
-    setFilteredArticles(filteredData);
-  }, [user.articles, filter, handleFilter]);
 
   return (
     <Container fluid>

@@ -1,4 +1,4 @@
-import React, { useState, useContext, useEffect } from 'react';
+import React, { useState, useContext } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Container, Row, Col } from 'reactstrap';
 import { AuthContext } from '../../../Context/AuthContext';
@@ -10,23 +10,11 @@ export const Profile = ({ author, setAuthor }) => {
   const { store, isAuthenticated, dispatch } =
     useContext(AuthContext);
   const { user } = store;
-  const [isFollowing, setFollowing] = useState(false);
   const [isSaving, setSaving] = useState(false);
   let navigate = useNavigate();
 
-  const checkFollow = (author, user) => {
-    const match = author.followers.some((follower) => {
-      return follower === user._id;
-    });
-    return match;
-  };
-
-  useEffect(() => {
-    if (user) {
-      const follow = checkFollow(author, user);
-      setFollowing(follow);
-    }
-  }, [author, user]);
+  const isFollowing =
+    Boolean(user) && author.followers.includes(user._id);
 
   const clickFollowButton = () => {
     let callApi = isFollowing ? unfollow : follow;
