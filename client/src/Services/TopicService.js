@@ -14,15 +14,9 @@ export const getTopicList = () => {
     });
 };
 
-export const getTopic = (id) => {
-  return axios
-    .get(`${apiURL}/dashboard/topic/${id}`)
-    .then((response) => {
-      return response.data;
-    })
-    .catch((error) => {
-      return error.response.data;
-    });
+export const getTopic = async (id) => {
+  const response = await userAxios.get(`${apiURL}/dashboard/topic/${id}`);
+  return response.data.topic; // { topic, articles }
 };
 
 export const postTopic = (newTopic) => {

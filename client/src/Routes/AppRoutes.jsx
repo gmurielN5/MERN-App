@@ -16,6 +16,7 @@ import Signup from '../Pages/SignUp';
 import Login from '../Pages/Login';
 import Article from '../Pages/Article';
 import SearchResults from '../Pages/SearchResults';
+import Topic from '../Pages/Topic';
 
 import Dashboard from '../Pages/Dashboard';
 import PrivateHomepage from '../Pages/PrivateHomepage';
@@ -77,6 +78,7 @@ function AppRoutes() {
             <Route path="login" element={<Login />} />
             <Route path="signup" element={<Signup />} />
             <Route path="search" element={<SearchResults />} />
+            <Route path="topic/:topicId" element={<Topic />} />
             <Route path="/:articleId" element={<Article />} />
             <Route path="*" element={<NotFound />} />
           </Routes>

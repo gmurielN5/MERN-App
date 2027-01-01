@@ -1,5 +1,7 @@
+const mongoose = require('mongoose');
 const Topic = require('../models/topic');
 const Article = require('../models/article');
+const User = require('../models/user');
 
 // GET request for list of all Topic.
 
@@ -22,23 +24,28 @@ exports.topic_list = async (req, res, next) => {
 
 exports.topic_detail = async (req, res, next) => {
   try {
-    const topic = await Topic.findById(req.params.id);
-    const articlesByTopic = await Article.find({
-      topic: req.params.id,
-      status: 'Published',
-    });
+    const topic = mongoose.isValidObjectId(req.params.id)
+      ? await Topic.findById(req.params.id)
+      : null;
     if (!topic) {
       return res.status(404).json({
         message: { msgBody: 'Topic not found', msgError: true },
       });
     }
-    return res.status(201).json({
+    const articlesByTopic = await Article.find({
+      topic: topic._id,
+      status: 'Published',
+    })
+      .sort({ publishedDate: -1 })
+      .populate('author', User.PUBLIC_FIELDS);
+
+    return res.status(200).json({
       topic: {
         topic: topic,
         articles: articlesByTopic,
       },
       message: {
-        msgBody: 'article succesfully created',
+        msgBody: 'topic succesfully fetched',
         msgError: false,
       },
     });

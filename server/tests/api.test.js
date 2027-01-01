@@ -88,6 +88,37 @@ describe("topics", () => {
     expect(res.body.topics.map((topic) => topic.name)).toEqual(["News"])
   })
 
+  test("a topic lists its articles, newest first, with their authors", async () => {
+    const alice = await createAccount("alice")
+    const [news, other] = await Topic.create([{ name: "News" }, { name: "Other" }])
+    const add = (title, day, topic) =>
+      Article.create({
+        title,
+        topic: [topic._id],
+        status: "Published",
+        publishedDate: new Date(`2026-01-0${day}`),
+        author: alice.id,
+      })
+    await add("Older", 1, news)
+    await add("Newer", 2, news)
+    await add("Elsewhere", 3, other)
+
+    const res = await request(app)
+      .get(`/dashboard/topic/${news._id}`)
+      .expect(200)
+    const { topic, articles } = res.body.topic
+    expect(topic.name).toBe("News")
+    expect(articles.map((article) => article.title)).toEqual(["Newer", "Older"])
+    expect(articles[0].author.username).toBe("alice")
+    expect(articles[0].author).not.toHaveProperty("email")
+    expect(articles[0].author).not.toHaveProperty("password")
+  })
+
+  test("an unknown topic is not found", async () => {
+    await request(app).get(`/dashboard/topic/${"a".repeat(24)}`).expect(404)
+    await request(app).get("/dashboard/topic/nonsense").expect(404)
+  })
+
   test("only logged-in users can create a topic", async () => {
     const create = () =>
       request(app).post("/dashboard/topic/create").send({ name: "News" })

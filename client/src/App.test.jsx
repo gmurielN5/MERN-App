@@ -627,6 +627,43 @@ describe('likes, follows and missing articles', () => {
   });
 });
 
+describe('topics', () => {
+  const art = { _id: 'art-id', name: 'Art' };
+  const film = { _id: 'film-id', name: 'Film' };
+
+  test('a topic on the homepage opens its articles', async () => {
+    api['GET /public'] = () =>
+      ok({ articles: [], users: [], topics: [art, film] });
+    api['GET /dashboard/topic/film-id'] = () =>
+      ok({ topic: { topic: film, articles: [post] } });
+    openApp('/home');
+    const link = await screen.findByRole('link', { name: 'Film' });
+    await waitFor(async () => {
+      await userEvent.click(link);
+      expect(screen.queryByText('Tell the story.')).not.toBeInTheDocument();
+    });
+    expect(
+      await screen.findByRole('heading', { name: 'Film' })
+    ).toBeInTheDocument();
+    expect(screen.getByText('Hello world')).toBeInTheDocument();
+    expect(screen.getByText('bob')).toBeInTheDocument();
+  });
+
+  test('says when a topic has no articles, or does not exist', async () => {
+    api['GET /dashboard/topic/art-id'] = () =>
+      ok({ topic: { topic: art, articles: [] } });
+    const page = openApp('/topic/art-id');
+    expect(
+      await screen.findByText('No stories about this topic yet.')
+    ).toBeInTheDocument();
+    page.unmount();
+
+    api['GET /dashboard/topic/gone'] = () => fail(404, 'Topic not found');
+    openApp('/topic/gone');
+    expect(await screen.findByText('Topic not found')).toBeInTheDocument();
+  });
+});
+
 describe('search', () => {
   const searchFor = async (text) => {
     const input = await screen.findByLabelText('Search articles');
