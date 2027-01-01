@@ -17,7 +17,7 @@ const Topic = () => {
 
   return (
     <Container className="p-4">
-      <SearchBar />
+      <SearchBar className="search-right" />
       <Message message={message} />
       <Loading loading={loading} />
       {data ? (

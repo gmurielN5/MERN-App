@@ -22,7 +22,7 @@ const SearchResults = () => {
 
   return (
     <Container className="p-4">
-      <SearchBar />
+      <SearchBar className="search-right" />
       {query && <h5 className="my-4">Results for “{query}”</h5>}
       <Message message={message} />
       <Loading loading={loading} />

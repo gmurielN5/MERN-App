@@ -272,6 +272,12 @@ textarea {
   border-left: none;
 }
 
+/* On full-width pages: the size of the sidebar search, on the right */
+.search-right {
+  max-width: 24rem;
+  margin-left: auto;
+}
+
 .search {
   border: none;
   background-color: transparent;

@@ -3,7 +3,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Form, InputGroup, InputGroupText, Input } from 'reactstrap';
 import { Search } from 'react-bootstrap-icons';
 
-export const SearchBar = () => {
+export const SearchBar = ({ className }) => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const currentQuery = searchParams.get('q') || '';
@@ -23,7 +23,7 @@ export const SearchBar = () => {
   };
 
   return (
-    <Form onSubmit={handleSubmit} role="search">
+    <Form onSubmit={handleSubmit} role="search" className={className}>
       <InputGroup className="searchbar">
         <InputGroupText>
           <Search />
