@@ -18,6 +18,8 @@ export const AuthContextProvider = ({ children }) => {
     isError: null,
     user: null,
     users: [],
+    feed: null, // the list in `articles`: 'newsfeeds' or 'following'
+    feedStatus: 'loading', // or 'ready' or 'failed'
     articles: [],
     nextCursor: null, // the next page of articles, if there is one
     trending: [],

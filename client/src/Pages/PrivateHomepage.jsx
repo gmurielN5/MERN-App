@@ -8,6 +8,7 @@ import {
   listNewsFeed,
 } from '../Services/ContentService';
 
+import { FeedStatus } from '../Components/Article/Feeds/FeedStatus';
 import { FilterButton } from '../Components/Article/Feeds/FilterButton';
 import { ShowMore } from '../Components/Article/Feeds/ShowMore';
 import { SuggestedPosts } from '../Components/Article/SuggestedPosts/SuggestedPost';
@@ -35,9 +36,8 @@ const PrivateHomepage = () => {
   }, [dispatch, feed, userId, followingCount]);
 
   const isEmptyFollowing =
-    feed === 'following' &&
-    !store.Loading &&
-    !store.isError &&
+    store.feed === 'following' &&
+    store.feedStatus === 'ready' &&
     store.articles.length === 0;
 
   return (
@@ -67,6 +67,7 @@ const PrivateHomepage = () => {
                     : 'The writers you follow have no stories yet.'}
                 </p>
               ) : null}
+              <FeedStatus />
               <SuggestedPosts articles={store.articles} />
               <ShowMore
                 key={feed}

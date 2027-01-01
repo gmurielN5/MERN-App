@@ -868,6 +868,65 @@ describe('likes, follows and missing articles', () => {
   });
 });
 
+describe('while stories are loading', () => {
+  const pending = () => {
+    let finish;
+    const promise = new Promise((resolve) => {
+      finish = (data) => resolve({ data });
+    });
+    return [() => promise, (data) => act(async () => finish(data))];
+  };
+
+  test('the homepage shows the hero first, and Loading below it', async () => {
+    const [request, finish] = pending();
+    api['GET /public'] = request;
+    openApp('/home');
+    const loading = await screen.findByText('Loading');
+    const hero = screen.getByText('Tell the story.');
+    expect(
+      hero.compareDocumentPosition(loading) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    expect(screen.queryByText(/Trending/)).not.toBeInTheDocument();
+
+    await finish({ articles: [post], trending: [], users: [], topics: [] });
+    expect(screen.getByText('Hello world')).toBeInTheDocument();
+    expect(screen.getByText(/Trending/)).toBeInTheDocument();
+    expect(screen.queryByText('Loading')).not.toBeInTheDocument();
+  });
+
+  test.each([
+    ['/home', false],
+    ['/dashboard', true],
+  ])('%s says when they could not be loaded', async (path, loggedIn) => {
+    if (loggedIn) localStorage.setItem('token', 'valid');
+    api['GET /public'] = () => fail(500, 'No database');
+    openApp(path);
+    expect(
+      await screen.findByText(/The stories could not be loaded/),
+    ).toBeInTheDocument();
+    expect(screen.queryByText('Loading')).not.toBeInTheDocument();
+  });
+
+  test('a slow feed does not replace the one opened after it', async () => {
+    localStorage.setItem('token', 'valid');
+    const [request, finish] = pending();
+    api['GET /public'] = request;
+    api['GET /dashboard/following/alice-id'] = () =>
+      ok({ articles: [{ ...post, _id: 'followed', title: 'Followed' }] });
+    openApp('/dashboard');
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'Following' }),
+    );
+    expect(await screen.findByText('Followed')).toBeInTheDocument();
+
+    await finish({ articles: [post], users: [bob], topics: [] });
+    expect(screen.queryByText('Hello world')).not.toBeInTheDocument();
+    expect(screen.getByText('Followed')).toBeInTheDocument();
+    // The people to follow come with the first feed, and are still shown
+    expect(screen.getByRole('button', { name: 'Follow' })).toBeInTheDocument();
+  });
+});
+
 describe('showing more stories', () => {
   const second = { ...post, _id: 'second-id', title: 'Second page' };
   const firstPage = () =>

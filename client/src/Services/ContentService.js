@@ -5,12 +5,13 @@ const apiURL = import.meta.env.VITE_API_URL;
 
 // GET REQUEST : '/public' get all articles
 export const listNewsFeed = async (dispatch) => {
-  dispatch({ type: 'LOADING' });
+  dispatch({ type: 'LOADING_FEED', payload: 'newsfeeds' });
   try {
     const response = await userAxios.get(`${apiURL}/public`);
     dispatch({
       type: 'GET_INITIAL_CONTENT_SUCCESS',
       payload: {
+        feed: 'newsfeeds',
         articles: response.data.articles,
         nextCursor: response.data.nextCursor,
         trending: response.data.trending,
@@ -19,15 +20,13 @@ export const listNewsFeed = async (dispatch) => {
       },
     });
   } catch {
-    dispatch({
-      type: 'ERROR',
-    });
+    dispatch({ type: 'FEED_FAILED', payload: 'newsfeeds' });
   }
 };
 
 // GET : '/dashboard/feed/:userId' get news feed by user
 export const listFollowing = async (userId, dispatch) => {
-  dispatch({ type: 'LOADING' });
+  dispatch({ type: 'LOADING_FEED', payload: 'following' });
   try {
     const response = await userAxios.get(
       `${apiURL}/dashboard/following/${userId}`,
@@ -36,14 +35,13 @@ export const listFollowing = async (userId, dispatch) => {
     dispatch({
       type: 'GET_CONTENT_SUCCESS',
       payload: {
+        feed: 'following',
         articles: response.data.articles,
         nextCursor: response.data.nextCursor,
       },
     });
   } catch {
-    dispatch({
-      type: 'ERROR',
-    });
+    dispatch({ type: 'FEED_FAILED', payload: 'following' });
   }
 };
 

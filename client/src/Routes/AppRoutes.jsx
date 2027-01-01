@@ -7,6 +7,7 @@ import UnauthenticatedNavbar from '../Components/Nav/UnauthenticatedNavbar';
 import AuthenticatedNav from '../Components/Nav/AuthenticatedNav';
 
 import Loading from '../Components/Loading/Loading';
+import ProgressLine from '../Components/Loading/ProgressLine';
 import Message from '../Components/Message/Message';
 
 import Root from '../Pages/Root';
@@ -49,7 +50,7 @@ function AppRoutes() {
           className="p-0"
         >
           <Message message={store.message} error={store.isError} />
-          <Loading loading={store.Loading} />
+          <ProgressLine loading={store.Loading} />
           <Routes>
             <Route path="/" element={<Root />} />
             <Route path="/home" element={<PublicHomePage />} />

@@ -5,6 +5,8 @@
 // USER_FOLLOW
 // USER_UNFOLLOW
 
+// LOADING_FEED
+// FEED_FAILED
 // GET_INITIAL_CONTENT_SUCCESS
 // GET_CONTENT_SUCCESS
 // GET_MORE_CONTENT_SUCCESS
@@ -17,6 +19,12 @@
 // ERROR
 
 // ERROR_MSG
+
+// The first page of a feed. Ignored when another feed was opened meanwhile.
+const firstPage = (state, { feed, articles, nextCursor }) =>
+  feed === state.feed
+    ? { articles, nextCursor: nextCursor ?? null, feedStatus: 'ready' }
+    : {};
 
 export const dataFetchReducer = (state, action) => {
   switch (action.type) {
@@ -88,22 +96,32 @@ export const dataFetchReducer = (state, action) => {
         }),
         Loading: false,
       };
+    case 'LOADING_FEED':
+      return {
+        ...state,
+        // Keep the stories when the same feed is loaded again
+        ...(action.payload === state.feed
+          ? {}
+          : { articles: [], nextCursor: null }),
+        feed: action.payload,
+        feedStatus: 'loading',
+      };
+    case 'FEED_FAILED':
+      return action.payload === state.feed
+        ? { ...state, feedStatus: 'failed' }
+        : state;
     case 'GET_INITIAL_CONTENT_SUCCESS':
       return {
         ...state,
-        articles: action.payload.articles,
-        nextCursor: action.payload.nextCursor ?? null,
+        ...firstPage(state, action.payload),
         trending: action.payload.trending ?? [],
         users: action.payload.users,
         topics: action.payload.topics,
-        Loading: false,
       };
     case 'GET_CONTENT_SUCCESS':
       return {
         ...state,
-        articles: action.payload.articles,
-        nextCursor: action.payload.nextCursor ?? null,
-        Loading: false,
+        ...firstPage(state, action.payload),
       };
     case 'GET_MORE_CONTENT_SUCCESS':
       // The list was loaded again while waiting for its next page

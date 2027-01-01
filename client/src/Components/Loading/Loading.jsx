@@ -2,7 +2,8 @@ import React from 'react';
 import { useSpring, animated } from '@react-spring/web';
 import { Container, Row, Col } from 'reactstrap';
 
-const Loading = ({ loading }) => {
+// Fills the screen, unless `className` gives it another size
+const Loading = ({ loading, className = 'vh-100' }) => {
   const props = useSpring({
     from: { opacity: 0, color: '#019ac5' },
     to: [
@@ -21,7 +22,7 @@ const Loading = ({ loading }) => {
   return (
     <Container
       fluid
-      className="d-flex align-items-center justify-content-center position-relative vh-100"
+      className={`d-flex align-items-center justify-content-center position-relative ${className}`}
     >
       <Row>
         <Col>
