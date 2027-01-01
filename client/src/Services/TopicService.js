@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { userAxios } from './AuthService';
 
 const apiURL = process.env.REACT_APP_API_URL;
 
@@ -25,7 +26,7 @@ export const getTopic = (id) => {
 };
 
 export const postTopic = (newTopic) => {
-  return axios
+  return userAxios
     .post(`${apiURL}/dashboard/topic/create`, { name: newTopic })
     .then((response) => {
       return response.data;

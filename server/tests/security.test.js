@@ -1,35 +1,21 @@
-process.env.JWT_SECRET = "test-secret"
-
-const mongoose = require("mongoose")
 const request = require("supertest")
-const { MongoMemoryServer } = require("mongodb-memory-server")
 
-const app = require("../server")
+const {
+  app,
+  createAccount,
+  startDatabase,
+  stopDatabase,
+} = require("./helpers")
 const User = require("../models/user")
 const Article = require("../models/article")
 const Topic = require("../models/topic")
 
 const UNKNOWN_ID = "507f1f77bcf86cd799439011"
 
-let mongo
 let alice
 let bob
 let published
 let draft
-
-const createAccount = async (username) => {
-  const email = `${username}@example.com`
-  const password = "password1"
-  await request(app)
-    .post("/signup")
-    .send({ email, username, password, passwordConfirmation: password })
-    .expect(201)
-  const res = await request(app)
-    .post("/login")
-    .send({ email, password })
-    .expect(200)
-  return { id: res.body.user._id, auth: `Bearer ${res.body.token}` }
-}
 
 const createArticle = async (user, fields) => {
   const res = await request(app)
@@ -42,19 +28,8 @@ const createArticle = async (user, fields) => {
 
 const titles = (articles) => articles.map((a) => a.title)
 
-beforeAll(async () => {
-  mongo = await MongoMemoryServer.create()
-  await mongoose.connect(mongo.getUri(), {
-    useNewUrlParser: true,
-    useUnifiedTopology: true,
-    useFindAndModify: false,
-  })
-}, 60000)
-
-afterAll(async () => {
-  await mongoose.disconnect()
-  if (mongo) await mongo.stop()
-})
+beforeAll(startDatabase, 60000)
+afterAll(stopDatabase)
 
 beforeEach(async () => {
   await Promise.all([
