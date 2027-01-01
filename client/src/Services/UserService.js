@@ -68,9 +68,6 @@ export const deleteUser = async (userId, dispatch) => {
 };
 
 export const follow = async (userId, followId, dispatch) => {
-  dispatch({
-    type: 'LOADING',
-  });
   try {
     const response = await userAxios.put(
       `${apiURL}/user/user/follow`,
@@ -96,9 +93,6 @@ export const follow = async (userId, followId, dispatch) => {
 };
 
 export const unfollow = async (userId, unfollowId, dispatch) => {
-  dispatch({
-    type: 'LOADING',
-  });
   try {
     const response = await userAxios.put(
       `${apiURL}/user/user/unfollow`,

@@ -11,6 +11,7 @@ export const Profile = ({ author, setAuthor }) => {
     useContext(AuthContext);
   const { user } = store;
   const [isFollowing, setFollowing] = useState(false);
+  const [isSaving, setSaving] = useState(false);
   let navigate = useNavigate();
 
   const checkFollow = (author, user) => {
@@ -32,7 +33,9 @@ export const Profile = ({ author, setAuthor }) => {
     if (!isAuthenticated) {
       navigate('/login', { replace: true });
     } else {
+      setSaving(true);
       callApi(user._id, author._id, dispatch).then((response) => {
+        setSaving(false);
         // Lists of users have no setAuthor: they update through the store
         if (response && setAuthor) setAuthor(response.data.user);
       });
@@ -62,6 +65,7 @@ export const Profile = ({ author, setAuthor }) => {
             <FollowButton
               following={isFollowing}
               onClick={clickFollowButton}
+              disabled={isSaving}
             />
           )}
         </Col>

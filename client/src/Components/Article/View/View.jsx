@@ -1,4 +1,4 @@
-import React, { useState, useContext, useEffect } from "react"
+import React, { useContext, useRef } from "react"
 import { useNavigate, useParams } from "react-router-dom"
 import { Button, Container, Col } from "reactstrap"
 import { AuthContext } from "../../../Context/AuthContext"
@@ -12,31 +12,31 @@ import moment from "moment"
 const ViewTemplate = ({ author, article, setArticle, onEdit }) => {
   const { store, dispatch, isAuthenticated } = useContext(AuthContext)
   const { user } = store
-  const [like, setLike] = useState()
+  const isSaving = useRef(false)
   let navigate = useNavigate()
   let { articleId } = useParams()
 
-  const checkLike = (article, user) => {
-    if (user) {
-      let match = article.likes.indexOf(user._id) !== -1
-      return match
-    }
-  }
+  const like = Boolean(user) && article.likes.includes(user._id)
 
-  useEffect(() => {
-    const likes = checkLike(article, user)
-    setLike(likes)
-  }, [article, user])
-
-  const clickLikes = () => {
-    let callApi = like ? unLike : addLike
+  const clickLikes = async () => {
     if (!isAuthenticated) {
       navigate("/login", { replace: true })
       return
     }
-    callApi(user._id, articleId, dispatch).then((response) => {
-      if (response) setArticle(response.data.article)
-    })
+    if (isSaving.current) return // ignore a double click
+    isSaving.current = true
+
+    // Show the result straight away, and go back if it could not be saved
+    const likes = like
+      ? article.likes.filter((id) => id !== user._id)
+      : [...article.likes, user._id]
+    setArticle({ ...article, likes })
+    const callApi = like ? unLike : addLike
+    const response = await callApi(user._id, articleId, dispatch)
+    const result = response ? response.data.article : article
+    // Another article may have been opened in the meantime
+    setArticle((current) => (current._id === article._id ? result : current))
+    isSaving.current = false
   }
 
   return (

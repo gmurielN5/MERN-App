@@ -155,9 +155,6 @@ export const deletePost = async (articleId, dispatch) => {
 
 // Add likes
 export const addLike = async (userId, articleId, dispatch) => {
-  dispatch({
-    type: 'LOADING',
-  });
   try {
     const response = await userAxios.put(
       `${apiURL}/dashboard/article/like`,
@@ -185,9 +182,6 @@ export const addLike = async (userId, articleId, dispatch) => {
 
 // Unlikes
 export const unLike = async (userId, articleId, dispatch) => {
-  dispatch({
-    type: 'LOADING',
-  });
   try {
     const response = await userAxios.put(
       `${apiURL}/dashboard/article/unlike`,

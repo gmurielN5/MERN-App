@@ -36,6 +36,7 @@ export const dataFetchReducer = (state, action) => {
     case 'USER_FOLLOW':
       return {
         ...state,
+        isError: null,
         user: {
           ...state.user,
           following: [
@@ -63,6 +64,7 @@ export const dataFetchReducer = (state, action) => {
     case 'USER_UNFOLLOW':
       return {
         ...state,
+        isError: null,
         user: {
           ...state.user,
           following: state.user.following.filter(
@@ -152,6 +154,7 @@ export const dataFetchReducer = (state, action) => {
     case 'ADD_LIKE':
       return {
         ...state,
+        isError: null,
         articles: state.articles.map((a) => {
           if (a._id === action.payload.id) {
             return action.payload.article;
@@ -163,6 +166,7 @@ export const dataFetchReducer = (state, action) => {
     case 'REMOVE_LIKE':
       return {
         ...state,
+        isError: null,
         articles: state.articles.map((a) => {
           if (a._id === action.payload.id) {
             return {

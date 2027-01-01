@@ -609,6 +609,42 @@ describe('likes, follows and missing articles', () => {
     expect(userAxios.put).not.toHaveBeenCalled();
   });
 
+  test('a like shows at once, without a loading screen, and only counts once', async () => {
+    localStorage.setItem('token', 'valid');
+    let answer;
+    const like = vi.fn(() => new Promise((resolve) => (answer = resolve)));
+    api['PUT /dashboard/article/like'] = like;
+    openApp('/post-id');
+    await screen.findByRole('button', { name: 'Follow' });
+    const count = screen.getByText('0');
+    const button = count.parentElement.querySelector('button');
+    await userEvent.dblClick(button);
+    expect(count).toHaveTextContent('1');
+    expect(screen.queryByText('Loading')).not.toBeInTheDocument();
+    expect(like).toHaveBeenCalledTimes(1);
+
+    await act(async () =>
+      answer({
+        data: {
+          userId: alice._id,
+          article: { ...post, likes: [alice._id, 'someone-else'] },
+        },
+      })
+    );
+    expect(count).toHaveTextContent('2');
+  });
+
+  test('a like that fails is taken back', async () => {
+    localStorage.setItem('token', 'valid');
+    api['PUT /dashboard/article/like'] = () => fail(500, 'Like failed');
+    openApp('/post-id');
+    await screen.findByRole('button', { name: 'Follow' });
+    const count = screen.getByText('0');
+    await userEvent.click(count.parentElement.querySelector('button'));
+    expect(await screen.findByText('Like failed')).toBeInTheDocument();
+    expect(count).toHaveTextContent('0');
+  });
+
   test('following from the homepage updates the button', async () => {
     localStorage.setItem('token', 'valid');
     api['PUT /user/user/follow'] = () =>
