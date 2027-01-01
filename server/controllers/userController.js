@@ -37,8 +37,7 @@ exports.userByID = async (req, res, next, id) => {
  */
 exports.read = async (req, res, next) => {
   try {
-    const isOwner =
-      Boolean(req.user) && req.profile._id.equals(req.user._id);
+    const isOwner = Boolean(req.user) && req.profile._id.equals(req.user._id);
     // Only the owner sees their email and drafts
     const user = isOwner
       ? await User.findById(req.profile._id).populate('articles')
@@ -69,8 +68,7 @@ exports.update = async (req, res, next) => {
       avatar: req.file?.path,
       username: typeof username === 'string' ? username.trim() : username,
       // Forms send a line break as two characters, which would count twice
-      about:
-        typeof about === 'string' ? about.replace(/\r\n/g, '\n') : about,
+      about: typeof about === 'string' ? about.replace(/\r\n/g, '\n') : about,
     };
 
     if (username !== undefined) {
@@ -87,7 +85,7 @@ exports.update = async (req, res, next) => {
     const user = await User.findByIdAndUpdate(
       ReqUser.id,
       { $set: updatedUser },
-      { returnDocument: 'after', runValidators: true }
+      { returnDocument: 'after', runValidators: true },
     );
 
     res.status(200).json({
@@ -120,7 +118,7 @@ exports.remove = async (req, res, next) => {
       Article.updateMany({ likes: id }, { $pull: { likes: id } }),
       User.updateMany(
         { $or: [{ followers: id }, { following: id }] },
-        { $pull: { followers: id, following: id } }
+        { $pull: { followers: id, following: id } },
       ),
       User.findOneAndDelete({ _id: ReqUser.id }),
     ]);
@@ -150,7 +148,7 @@ exports.follow = async (req, res, next) => {
     const user = await User.findByIdAndUpdate(
       followId,
       { $addToSet: { followers: req.user._id } },
-      { returnDocument: 'after' }
+      { returnDocument: 'after' },
     )
       .select(User.PUBLIC_FIELDS)
       .populate(PUBLISHED_ARTICLES);
@@ -188,7 +186,7 @@ exports.unfollow = async (req, res, next) => {
     const user = await User.findByIdAndUpdate(
       unfollowId,
       { $pull: { followers: req.user._id } },
-      { returnDocument: 'after' }
+      { returnDocument: 'after' },
     )
       .select(User.PUBLIC_FIELDS)
       .populate(PUBLISHED_ARTICLES);

@@ -26,9 +26,7 @@ const describe = (err) => {
 };
 
 const notFound = (req, res) =>
-  res
-    .status(404)
-    .json({ message: { msgBody: 'Not found', msgError: true } });
+  res.status(404).json({ message: { msgBody: 'Not found', msgError: true } });
 
 // Express recognises an error handler by its four parameters
 const errorHandler = (err, req, res, next) => {

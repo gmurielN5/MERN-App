@@ -83,7 +83,9 @@ const FormatMenu = ({ editor }) => {
   const addLink = (url) => {
     // "example.com" means "https://example.com"
     const address = /^[a-z]+:/i.test(url) ? url : `https://${url}`;
-    return url !== '' && editor.chain().focus().setLink({ href: address }).run();
+    return (
+      url !== '' && editor.chain().focus().setLink({ href: address }).run()
+    );
   };
 
   return (

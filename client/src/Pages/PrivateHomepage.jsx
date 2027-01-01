@@ -47,9 +47,7 @@ const PrivateHomepage = () => {
           {store.user.topics > 0 ? (
             <Row>
               <Col>
-                <h5 className="d-none d-sm-block py-2">
-                  your topics
-                </h5>
+                <h5 className="d-none d-sm-block py-2">your topics</h5>
               </Col>
               <Col className="d-flex justify-content-end align-items-baseline">
                 <ListTopics topics={store.user.topics} />

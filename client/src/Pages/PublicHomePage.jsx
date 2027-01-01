@@ -21,7 +21,7 @@ const PublicHomePage = () => {
 
   // Don't show the same article twice on the page
   const latest = store.articles.filter(
-    ({ _id }) => !store.trending.some((article) => article._id === _id)
+    ({ _id }) => !store.trending.some((article) => article._id === _id),
   );
 
   return (
@@ -43,8 +43,7 @@ const PublicHomePage = () => {
             <Row>
               <p>
                 Voice is a place for stories about art, travel, culture and
-                everyday life. Read what others have to say, or write your
-                own.
+                everyday life. Read what others have to say, or write your own.
               </p>
             </Row>
             <Row className="pt-2 pb-5">
@@ -55,10 +54,7 @@ const PublicHomePage = () => {
               </Col>
             </Row>
           </Col>
-          <Col
-            md={4}
-            className="heroAnimation border-left border-dark"
-          >
+          <Col md={4} className="heroAnimation border-left border-dark">
             <HeroAnimation />
           </Col>
         </Row>
@@ -72,11 +68,7 @@ const PublicHomePage = () => {
           </Col>
 
           <Row lg="3" sm="2" xs="1" className="mt-4">
-            <SuggestedPosts
-              articles={store.trending}
-              thumbnail
-              index
-            />
+            <SuggestedPosts articles={store.trending} thumbnail index />
           </Row>
         </Container>
       </Container>
@@ -84,10 +76,7 @@ const PublicHomePage = () => {
         <Container className="px-md-5">
           <Row className="mt-4">
             <Col md={8} className="pe-md-4">
-              <SuggestedPosts
-                articles={latest}
-                thumbnail={false}
-              />
+              <SuggestedPosts articles={latest} thumbnail={false} />
               <ShowMore loadPage={getMoreArticles} />
             </Col>
 

@@ -21,7 +21,8 @@ const isBlank = (html) => !html || html === '<p></p>';
 
 const getStatusText = (isDraft, autosave, hasLocalChanges) => {
   if (autosave === 'failed') return 'Not saved. Trying again soon…';
-  if (!isDraft) return hasLocalChanges ? 'Changes not published yet' : 'Published';
+  if (!isDraft)
+    return hasLocalChanges ? 'Changes not published yet' : 'Published';
   if (autosave === 'saving') return 'Saving…';
   return autosave === 'saved' ? 'Draft saved' : 'Draft';
 };
@@ -32,14 +33,12 @@ const ArticleForm = ({ article, onCreated, onSaved, onCancel }) => {
   const { store, dispatch } = useContext(AuthContext);
   const [restored] = useState(() => findChanges(article));
   const [saved, setSaved] = useState(article); // as it is on the server
-  const [title, setTitle] = useState(
-    restored?.title ?? article?.title ?? ''
-  );
+  const [title, setTitle] = useState(restored?.title ?? article?.title ?? '');
   const [subtitle, setSubtitle] = useState(
-    restored?.subtitle ?? article?.subtitle ?? ''
+    restored?.subtitle ?? article?.subtitle ?? '',
   );
   const [topics, setTopics] = useState(
-    restored?.topics ?? article?.topic?.map(({ _id }) => _id) ?? []
+    restored?.topics ?? article?.topic?.map(({ _id }) => _id) ?? [],
   );
   const [cover, setCover] = useState(null); // { file, preview }
   const [progress, setProgress] = useState(''); // what we are waiting for
@@ -83,7 +82,7 @@ const ArticleForm = ({ article, onCreated, onSaved, onCancel }) => {
     formdata.append('status', status);
     // An empty value removes them all
     (topics.length ? topics : ['']).forEach((id) =>
-      formdata.append('topic', id)
+      formdata.append('topic', id),
     );
     if (body.current !== undefined) formdata.append('body', body.current);
     if (cover) formdata.append('img', cover.file);
@@ -110,7 +109,7 @@ const ArticleForm = ({ article, onCreated, onSaved, onCancel }) => {
     const newVersion = await autosaveDraft(
       { _id: latestSaved.current?._id, userId: store.user._id },
       getFormData('Draft'),
-      dispatch
+      dispatch,
     );
     handleSaved(newVersion);
     setError((current) => (current === NOT_SAVED ? '' : current));
@@ -166,7 +165,7 @@ const ArticleForm = ({ article, onCreated, onSaved, onCancel }) => {
     return showProgress(
       'Uploading image…',
       'Image not uploaded. Try again.',
-      () => uploadImage(file, dispatch)
+      () => uploadImage(file, dispatch),
     );
   };
 
@@ -203,7 +202,7 @@ const ArticleForm = ({ article, onCreated, onSaved, onCancel }) => {
             getStatusText(
               isDraft,
               autosave.status,
-              restored || autosave.status === 'saved'
+              restored || autosave.status === 'saved',
             )
           )}
         </span>

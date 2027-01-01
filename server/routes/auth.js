@@ -27,8 +27,7 @@ AuthRouter.post(
   validate,
   async (req, res, next) => {
     try {
-      const { email, username, password, passwordConfirmation } =
-        req.body;
+      const { email, username, password, passwordConfirmation } = req.body;
       if (password !== passwordConfirmation)
         return res.status(400).json({
           message: {
@@ -57,12 +56,12 @@ AuthRouter.post(
       if (error.code === 11000) {
         return duplicateAccount(
           res,
-          error.keyPattern?.email ? 'email' : 'username'
+          error.keyPattern?.email ? 'email' : 'username',
         );
       }
       return next(error);
     }
-  }
+  },
 );
 
 AuthRouter.post(
@@ -93,13 +92,9 @@ AuthRouter.post(
           if (error) return next(error);
           if (req.isAuthenticated()) {
             const data = { _id: user._id, email: user.email };
-            const token = jwt.sign(
-              { user: data },
-              process.env.JWT_SECRET,
-              {
-                expiresIn: 86400 * 30,
-              }
-            );
+            const token = jwt.sign({ user: data }, process.env.JWT_SECRET, {
+              expiresIn: 86400 * 30,
+            });
             return res.status(200).json({
               token,
               isAuthenticated: true,
@@ -120,49 +115,45 @@ AuthRouter.post(
         return next(error);
       }
     })(req, res, next);
-  }
+  },
 );
 
 AuthRouter.get('/user/profile', async (req, res, next) => {
-  passport.authenticate(
-    'jwt',
-    { session: false },
-    async (err, user, info) => {
-      try {
-        if (err) {
-          res.status(500).json({
-            message: {
-              msgBody: 'Error has occured',
-              msgError: true,
-            },
-          });
-        }
-        if (!user) {
-          res.status(401).json({
-            isAuthenticated: false,
-            user: {},
-            message: { msgBody: 'user not found', msgError: true },
-          });
-        } else {
-          res.status(200).json({
-            isAuthenticated: true,
-            user: {
-              email: user.email,
-              _id: user._id,
-              username: user.username,
-              avatar: user.avatar,
-            },
-            message: {
-              msgBody: 'user authenticated successfully',
-              msgError: false,
-            },
-          });
-        }
-      } catch (error) {
-        return next(error);
+  passport.authenticate('jwt', { session: false }, async (err, user, info) => {
+    try {
+      if (err) {
+        res.status(500).json({
+          message: {
+            msgBody: 'Error has occured',
+            msgError: true,
+          },
+        });
       }
+      if (!user) {
+        res.status(401).json({
+          isAuthenticated: false,
+          user: {},
+          message: { msgBody: 'user not found', msgError: true },
+        });
+      } else {
+        res.status(200).json({
+          isAuthenticated: true,
+          user: {
+            email: user.email,
+            _id: user._id,
+            username: user.username,
+            avatar: user.avatar,
+          },
+          message: {
+            msgBody: 'user authenticated successfully',
+            msgError: false,
+          },
+        });
+      }
+    } catch (error) {
+      return next(error);
     }
-  )(req, res, next);
+  })(req, res, next);
 });
 
 module.exports = AuthRouter;

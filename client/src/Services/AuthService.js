@@ -9,17 +9,14 @@ const apiURL = import.meta.env.VITE_API_URL;
 userAxios.interceptors.request.use(
   (request) => {
     let token = getToken('token');
-    if (
-      request.url.includes('user') ||
-      request.url.includes('dashboard')
-    ) {
+    if (request.url.includes('user') || request.url.includes('dashboard')) {
       request.headers.Authorization = `Bearer ${token}`;
     }
     return request;
   },
   (error) => {
     return Promise.reject(error);
-  }
+  },
 );
 
 export const Register = (user) => {
@@ -58,7 +55,7 @@ export const restoreSession = async (dispatch) => {
     const session = await userAxios.get(`${apiURL}/user/profile`);
     // The session only has basic fields; the app also needs articles, following...
     const profile = await userAxios.get(
-      `${apiURL}/user/${session.data.user._id}`
+      `${apiURL}/user/${session.data.user._id}`,
     );
     dispatch({ type: 'USER_SUCCESS', payload: { user: profile.data } });
     return true;

@@ -8,13 +8,9 @@ export const SuggestedPosts = ({ articles, thumbnail, index }) => {
         <>
           {articles.map((article, i) => (
             <Link to={`/${article._id}`} key={article._id}>
-              {index && (
-                <span className="opacityIndex">{`0${i + 1}`}</span>
-              )}
+              {index && <span className="opacityIndex">{`0${i + 1}`}</span>}
               <Col
-                className={`py-2 ${
-                  index ? 'position-relative ps-4 pt-4' : ''
-                }`}
+                className={`py-2 ${index ? 'position-relative ps-4 pt-4' : ''}`}
               >
                 <CardPost
                   article={article}

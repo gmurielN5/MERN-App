@@ -1,7 +1,7 @@
-import React from "react"
+import React from 'react';
 
-import { Col, Input, Label } from "reactstrap"
-import { IMAGE_TYPES } from "../../../util"
+import { Col, Input, Label } from 'reactstrap';
+import { IMAGE_TYPES } from '../../../util';
 
 const ImageUpload = ({ text, handleFileChange }) => {
   return (
@@ -18,7 +18,7 @@ const ImageUpload = ({ text, handleFileChange }) => {
         placeholder="upload image"
       />
     </Col>
-  )
-}
+  );
+};
 
-export default ImageUpload
+export default ImageUpload;

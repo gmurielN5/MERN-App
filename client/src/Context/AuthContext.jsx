@@ -1,9 +1,4 @@
-import React, {
-  createContext,
-  useEffect,
-  useState,
-  useReducer,
-} from 'react';
+import React, { createContext, useEffect, useState, useReducer } from 'react';
 
 import { dataFetchReducer } from '../Reducers/reducer';
 import { restoreSession } from '../Services/AuthService';
@@ -15,7 +10,7 @@ export const AuthContextProvider = ({ children }) => {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   // True until a stored token has been checked, so pages don't redirect early
   const [isCheckingAuth, setIsCheckingAuth] = useState(() =>
-    Boolean(getToken('token'))
+    Boolean(getToken('token')),
   );
 
   const initialState = {
@@ -30,10 +25,7 @@ export const AuthContextProvider = ({ children }) => {
     message: null,
   };
 
-  const [store, dispatch] = useReducer(
-    dataFetchReducer,
-    initialState
-  );
+  const [store, dispatch] = useReducer(dataFetchReducer, initialState);
 
   useEffect(() => {
     const checkSession = async () => {

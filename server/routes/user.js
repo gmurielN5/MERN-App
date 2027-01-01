@@ -1,29 +1,23 @@
-const express = require("express")
-const UserRoute = express.Router()
-const requireJwtAuth = require("../Middleware/RequireJWAuth")
-const optionalJwtAuth = require("../Middleware/OptionalJwtAuth")
+const express = require('express');
+const UserRoute = express.Router();
+const requireJwtAuth = require('../Middleware/RequireJWAuth');
+const optionalJwtAuth = require('../Middleware/OptionalJwtAuth');
 
-const parser = require("../Middleware/Cloudinary")
+const parser = require('../Middleware/Cloudinary');
 
-const userCtrl = require("../controllers/userController")
+const userCtrl = require('../controllers/userController');
 
 // add user/profile route here isAuthenticated
 // Profile User //
-UserRoute.route("/:userId")
+UserRoute.route('/:userId')
   .get(optionalJwtAuth, userCtrl.read)
-  .put(requireJwtAuth, parser.single("avatar"), userCtrl.update)
-  .delete(requireJwtAuth, userCtrl.remove)
+  .put(requireJwtAuth, parser.single('avatar'), userCtrl.update)
+  .delete(requireJwtAuth, userCtrl.remove);
 
-UserRoute.route("/user/follow").put(
-  requireJwtAuth,
-  userCtrl.follow
-)
+UserRoute.route('/user/follow').put(requireJwtAuth, userCtrl.follow);
 
-UserRoute.route("/user/unfollow").put(
-  requireJwtAuth,
-  userCtrl.unfollow
-)
+UserRoute.route('/user/unfollow').put(requireJwtAuth, userCtrl.unfollow);
 
-UserRoute.param("userId", userCtrl.userByID)
+UserRoute.param('userId', userCtrl.userByID);
 
-module.exports = UserRoute
+module.exports = UserRoute;

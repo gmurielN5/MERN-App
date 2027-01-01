@@ -25,7 +25,7 @@ export const goToLastLine = ({ tr }) => {
   const { lastChild, content } = tr.doc;
   return goToEmptyLine(
     tr,
-    isEmptyLine(lastChild) ? content.size - lastChild.nodeSize : content.size
+    isEmptyLine(lastChild) ? content.size - lastChild.nodeSize : content.size,
   );
 };
 

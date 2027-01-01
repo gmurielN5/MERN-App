@@ -9,7 +9,7 @@ const versionOf = ({ title, subtitle, body }) =>
 export const keepChanges = (article, changes) =>
   localStorage.setItem(
     keyFor(article),
-    JSON.stringify({ ...changes, version: versionOf(article) })
+    JSON.stringify({ ...changes, version: versionOf(article) }),
   );
 
 export const forgetChanges = (article) =>

@@ -60,7 +60,7 @@ const Article = () => {
     setAuthor((author) => ({
       ...author,
       articles: author.articles.map((item) =>
-        item._id === saved._id ? saved : item
+        item._id === saved._id ? saved : item,
       ),
     }));
     setEditing(false);
@@ -99,17 +99,11 @@ const Article = () => {
                     <Container>
                       <SearchBar />
                       <Container className="my-4">
-                        <Profile
-                          author={author}
-                          setAuthor={setAuthor}
-                        />
+                        <Profile author={author} setAuthor={setAuthor} />
                       </Container>
                       <Container className="my-4">
                         <h5>More from {author.username}</h5>
-                        <SuggestedPosts
-                          articles={author.articles}
-                          thumbnail
-                        />
+                        <SuggestedPosts articles={author.articles} thumbnail />
                       </Container>
                     </Container>
                   </Col>

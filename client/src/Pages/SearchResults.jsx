@@ -26,9 +26,7 @@ const SearchResults = () => {
       {query && <h5 className="my-4">Results for “{query}”</h5>}
       <Message message={message} />
       <Loading loading={loading} />
-      {articles?.length === 0 && (
-        <p>No articles found. Try another word.</p>
-      )}
+      {articles?.length === 0 && <p>No articles found. Try another word.</p>}
       <SuggestedPosts articles={articles} />
     </Container>
   );

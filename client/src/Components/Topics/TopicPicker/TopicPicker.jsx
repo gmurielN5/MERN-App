@@ -14,7 +14,7 @@ const TopicPicker = ({ selected, onChange }) => {
     onChange(
       selected.includes(id)
         ? selected.filter((other) => other !== id)
-        : [...selected, id]
+        : [...selected, id],
     );
 
   return (

@@ -25,10 +25,7 @@ export const updateProfile = async (userId, newInput, dispatch) => {
     type: 'LOADING',
   });
   try {
-    const response = await userAxios.put(
-      `${apiURL}/user/${userId}`,
-      newInput
-    );
+    const response = await userAxios.put(`${apiURL}/user/${userId}`, newInput);
     dispatch({
       type: 'USER_SUCCESS',
       payload: {
@@ -48,9 +45,7 @@ export const deleteUser = async (userId, dispatch) => {
     type: 'LOADING',
   });
   try {
-    const response = await userAxios.delete(
-      `${apiURL}/user/${userId}`
-    );
+    const response = await userAxios.delete(`${apiURL}/user/${userId}`);
     dispatch({
       type: 'USER_SUCCESS',
       payload: {
@@ -69,13 +64,10 @@ export const deleteUser = async (userId, dispatch) => {
 
 export const follow = async (userId, followId, dispatch) => {
   try {
-    const response = await userAxios.put(
-      `${apiURL}/user/user/follow`,
-      {
-        userId: userId,
-        followId: followId,
-      }
-    );
+    const response = await userAxios.put(`${apiURL}/user/user/follow`, {
+      userId: userId,
+      followId: followId,
+    });
     dispatch({
       type: 'USER_FOLLOW',
       payload: {
@@ -94,13 +86,10 @@ export const follow = async (userId, followId, dispatch) => {
 
 export const unfollow = async (userId, unfollowId, dispatch) => {
   try {
-    const response = await userAxios.put(
-      `${apiURL}/user/user/unfollow`,
-      {
-        userId: userId,
-        unfollowId: unfollowId,
-      }
-    );
+    const response = await userAxios.put(`${apiURL}/user/user/unfollow`, {
+      userId: userId,
+      unfollowId: unfollowId,
+    });
     dispatch({
       type: 'USER_UNFOLLOW',
       payload: {

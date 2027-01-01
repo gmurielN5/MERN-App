@@ -19,8 +19,7 @@ import { usePageTitle } from '../Components/Utils/usePageTitle';
 
 const Settings = () => {
   usePageTitle('Settings');
-  const { store, dispatch, setIsAuthenticated } =
-    useContext(AuthContext);
+  const { store, dispatch, setIsAuthenticated } = useContext(AuthContext);
   const { user } = store;
 
   const [update, setUpdate] = useState({
@@ -80,9 +79,7 @@ const Settings = () => {
               <Editable
                 text={update.username}
                 placeholder={
-                  !update.username
-                    ? 'Enter a username'
-                    : update.username
+                  !update.username ? 'Enter a username' : update.username
                 }
                 childRef={inputRef}
                 type="input"
@@ -96,9 +93,7 @@ const Settings = () => {
                   aria-label="Username"
                   className="formtext p-0"
                   placeholder={
-                    !update.username
-                      ? 'Enter a username'
-                      : update.username
+                    !update.username ? 'Enter a username' : update.username
                   }
                   value={update.username}
                   onChange={handleChange}
@@ -109,9 +104,7 @@ const Settings = () => {
             <FormGroup className="py-2">
               <Editable
                 text={update.about}
-                placeholder={
-                  !update.about ? 'Add a Bio' : update.about
-                }
+                placeholder={!update.about ? 'Add a Bio' : update.about}
                 childRef={inputRef}
                 type="input"
                 label="Your bio appears on your Profile page. Max 160 characters."
@@ -125,9 +118,7 @@ const Settings = () => {
                   aria-label="Bio"
                   className="formtext p-0"
                   value={update.about}
-                  placeholder={
-                    !update.about ? 'Add a Bio' : update.about
-                  }
+                  placeholder={!update.about ? 'Add a Bio' : update.about}
                   onChange={handleChange}
                 />
               </Editable>
@@ -140,8 +131,8 @@ const Settings = () => {
                     Photo
                   </Label>
                   <span className="text-muted">
-                    Your photo appears on your Profile page and with
-                    your stories. JPG, PNG, GIF, WebP or AVIF, up to 10 MB.
+                    Your photo appears on your Profile page and with your
+                    stories. JPG, PNG, GIF, WebP or AVIF, up to 10 MB.
                   </span>
                   {fileError ? (
                     <span className="text-danger" role="alert">
@@ -168,10 +159,7 @@ const Settings = () => {
                   </Col>
                 ) : null}
 
-                <ImageUpload
-                  handleFileChange={handleFileChange}
-                  text="Edit"
-                />
+                <ImageUpload handleFileChange={handleFileChange} text="Edit" />
               </Row>
             </FormGroup>
             <Row className="text-center pt-4">

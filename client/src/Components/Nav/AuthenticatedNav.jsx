@@ -41,8 +41,7 @@ const SidebarLink = ({ to, label, icon: Icon, className }) => (
 );
 
 const AuthenticatedNav = () => {
-  const { store, setIsAuthenticated, dispatch } =
-    useContext(AuthContext);
+  const { store, setIsAuthenticated, dispatch } = useContext(AuthContext);
   const [isOpen, setIsOpen] = useState(false);
 
   const toggle = () => setIsOpen(!isOpen);
@@ -109,10 +108,7 @@ const AuthenticatedNav = () => {
                 <DropdownItem className="py-4">
                   <Link to={`/dashboard/settings`}>Settings</Link>
                 </DropdownItem>
-                <DropdownItem
-                  onClick={LoggoutHandler}
-                  className="py-4"
-                >
+                <DropdownItem onClick={LoggoutHandler} className="py-4">
                   Sign out
                 </DropdownItem>
               </DropdownMenu>

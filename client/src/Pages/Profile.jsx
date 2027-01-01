@@ -65,9 +65,7 @@ const Profile = () => {
           ) : (
             <Col className="pt-5 px-0">
               <Link to={'/dashboard/new'}>
-                <p className="text-center">
-                  Write your first article
-                </p>
+                <p className="text-center">Write your first article</p>
               </Link>
             </Col>
           )}
