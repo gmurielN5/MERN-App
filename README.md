@@ -92,10 +92,6 @@ server
 └── tests/         API tests
 ```
 
-## Sample content
-
-The writers and articles in the demo and screenshots are fictional, and their avatars are abstract drawings. The photos are free to use (CC0), with thanks to [Steve Johnson](https://stocksnap.io/photo/paint-supplies-0BDFNIEMFZ), [Dave Meier](https://stocksnap.io/photo/bikes-bicycles-B7EAB1A84F), [Travis Soule](https://stocksnap.io/photo/vinyl-record-55UE1YGUPU), [Foodie Girl](https://stocksnap.io/photo/bowl-soup-WOZ7PQGMMI), [Manolo Chrétien](https://stocksnap.io/photo/wall-poster-ZEDZNMLJ4G) and [rawpixel](https://www.rawpixel.com/image/5921030/photo-image-background-public-domain-red).
-
 ## License
 
 [MIT](https://choosealicense.com/licenses/mit/)
