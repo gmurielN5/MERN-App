@@ -76,6 +76,21 @@ export const addPost = async (userId, newitem, dispatch) => {
   }
 };
 
+// POST : '/dashboard/article/image' returns the address of the uploaded image
+export const uploadImage = async (file, dispatch) => {
+  const formdata = new FormData();
+  formdata.append('image', file);
+  try {
+    const response = await userAxios.post(
+      `${apiURL}/dashboard/article/image`,
+      formdata
+    );
+    return response.data.url;
+  } catch (error) {
+    dispatch({ type: 'ERROR_MSG', payload: getErrorMessage(error) });
+  }
+};
+
 // Update article
 export const updatePost = async (articleId, newInput, dispatch) => {
   dispatch({

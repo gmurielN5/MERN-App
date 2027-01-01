@@ -50,7 +50,7 @@ const CardPost = ({ article, author, dispatch, thumbnail }) => {
                       tag="p"
                       className="d-none d-sm-none d-md-block pt-2"
                     >
-                      {article.body}
+                      {article.bodyText ?? article.body}
                     </CardText>
                   </>
                 )}
@@ -61,7 +61,7 @@ const CardPost = ({ article, author, dispatch, thumbnail }) => {
               </CardBody>
             </Col>
             <Col>
-              {thumbnail ? null : (
+              {thumbnail || !article.img ? null : (
                 <CardImg
                   src={article.img}
                   alt={article.title}

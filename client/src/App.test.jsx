@@ -190,9 +190,13 @@ describe('publishing', () => {
     const create = vi.fn(() => ok({ article: post, message: null }));
     api['POST /dashboard/alice-id'] = create;
     openApp('/dashboard/new');
-    await userEvent.click(
-      await screen.findByRole('button', { name: 'Publish' })
+    const publish = await screen.findByRole('button', { name: 'Publish' });
+    expect(publish).toBeDisabled(); // an article needs a title
+    await userEvent.type(
+      screen.getByRole('textbox', { name: 'Title' }),
+      'Hello'
     );
+    await userEvent.click(publish);
     expect(await screen.findByText('Who to follow')).toBeInTheDocument();
     expect(create).toHaveBeenCalledTimes(1);
     expect(create.mock.calls[0][0].get('status')).toBe('Published');
@@ -334,6 +338,155 @@ describe('reading your own article', () => {
     expect(
       screen.queryByRole('button', { name: 'Edit' })
     ).not.toBeInTheDocument();
+  });
+});
+
+describe('the article editor', () => {
+  const own = { ...post, author: alice._id };
+  const edit = async (article) => {
+    api['GET /dashboard/post-id'] = () => ok({ article, user: alice });
+    openApp('/post-id');
+    await userEvent.click(await screen.findByRole('button', { name: 'Edit' }));
+    return screen.findByRole('textbox', { name: 'Story' });
+  };
+
+  beforeEach(() => localStorage.setItem('token', 'valid'));
+
+  test('opens older plain text articles as paragraphs', async () => {
+    const story = await edit({ ...own, body: 'One\n\nTwo <b>\nThree' });
+    expect([...story.querySelectorAll('p')].map((p) => p.innerHTML)).toEqual([
+      'One',
+      'Two &lt;b&gt;<br>Three',
+    ]);
+  });
+
+  test('sends only what changed: the text is left alone when the title is edited', async () => {
+    const update = vi.fn(() => ok({ article: own, message: null }));
+    api['PUT /dashboard/post-id'] = update;
+    await edit({ ...own, body: 'Plain text' });
+    const title = screen.getByRole('textbox', { name: 'Title' });
+    await userEvent.clear(title);
+    await userEvent.type(title, 'New{enter} title');
+    await userEvent.click(screen.getByRole('button', { name: 'Update' }));
+    await screen.findByRole('button', { name: 'Edit' });
+
+    const form = update.mock.calls[0][0];
+    expect(form.get('title')).toBe('New title');
+    expect(form.has('body')).toBe(false);
+  });
+
+  test('another block can be added after an image', async () => {
+    const story = await edit({ ...own, body: '<p>Intro</p>', bodyText: 'Intro' });
+    api['POST /dashboard/article/image'] = () =>
+      ok({ url: 'https://example.com/a.png' });
+    const addImage = () =>
+      userEvent.upload(
+        screen.getByLabelText('Image for the article'),
+        new File(['x'], 'a.png', { type: 'image/png' })
+      );
+    await addImage();
+    await waitFor(() => expect(story.querySelectorAll('img')).toHaveLength(1));
+    await addImage();
+    await waitFor(() => expect(story.querySelectorAll('img')).toHaveLength(2));
+    expect(
+      screen.getAllByRole('button', { name: 'Add an image, video or code' })
+    ).not.toHaveLength(0);
+  });
+
+  test('a failed upload is shown next to the buttons', async () => {
+    await edit({ ...own, body: '<p>Intro</p>', bodyText: 'Intro' });
+    api['POST /dashboard/article/image'] = () => fail(500, 'Upload failed');
+    await userEvent.upload(
+      screen.getByLabelText('Image for the article'),
+      new File(['x'], 'a.png', { type: 'image/png' })
+    );
+    expect(
+      await screen.findByText('Image not uploaded. Try again.')
+    ).toBeInTheDocument();
+  });
+
+  test('a code block can be turned back into normal text', async () => {
+    const story = await edit({
+      ...own,
+      body: '<p>Intro</p><pre><code>one\ntwo</code></pre><p>End</p>',
+      bodyText: 'Intro one two End',
+    });
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'Turn back into text' })
+    );
+    await waitFor(() =>
+      expect(story.querySelector('pre')).not.toBeInTheDocument()
+    );
+    expect([...story.querySelectorAll('p')].map((p) => p.textContent)).toEqual([
+      'Intro',
+      'one',
+      'two',
+      'End',
+    ]);
+  });
+
+  test('readers see the formatting', async () => {
+    api['GET /dashboard/post-id'] = () =>
+      ok({
+        article: {
+          ...post,
+          author: bob._id,
+          body: '<h2>Part one</h2><p>Hi</p>',
+          bodyText: 'Part one Hi',
+        },
+        user: bob,
+      });
+    openApp('/post-id');
+    expect(
+      await screen.findByRole('heading', { name: 'Part one' })
+    ).toBeInTheDocument();
+  });
+
+  test('unsafe HTML is removed even if the server lets it through', async () => {
+    const video = 'https://www.youtube-nocookie.com/embed/abc';
+    api['GET /dashboard/post-id'] = () =>
+      ok({
+        article: {
+          ...post,
+          author: bob._id,
+          bodyText: 'Safe text',
+          body: `<p onclick="alert(1)" style="position:fixed">Safe text</p>
+            <script>alert(1)</script><svg onload="alert(1)"></svg>
+            <img src="x" onerror="alert(1)">
+            <a href="javascript:alert(1)">bad</a>
+            <a href="https://example.com">good</a>
+            <iframe src="https://evil.example/embed/"></iframe>
+            <iframe srcdoc="<script>alert(1)</script>"></iframe>
+            <form action="https://evil.example"><input name="password"></form>
+            <div data-youtube-video><iframe allowfullscreen="true" src="${video}"></iframe></div>`,
+        },
+        user: bob,
+      });
+    openApp('/post-id');
+    const text = (await screen.findByText('Safe text')).parentElement;
+
+    expect(text.innerHTML).not.toMatch(
+      /script|onclick|onerror|onload|style|svg|evil|srcdoc|form|input/i
+    );
+    expect(screen.getByText('bad')).not.toHaveAttribute('href');
+    expect(screen.getByText('good')).toHaveAttribute(
+      'href',
+      'https://example.com'
+    );
+    const frames = [...text.querySelectorAll('iframe')];
+    expect(frames.map((frame) => frame.src)).toEqual([video]);
+    expect(frames[0]).toHaveAttribute('allowfullscreen');
+  });
+
+  test('previews show text without tags', async () => {
+    api['GET /public'] = () =>
+      ok({
+        articles: [{ ...post, body: '<p>Hi <em>you</em></p>', bodyText: 'Hi you' }],
+        users: [],
+        topics: [],
+      });
+    openApp('/dashboard');
+    expect(await screen.findByText('Hi you')).toBeInTheDocument();
   });
 });
 

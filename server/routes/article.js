@@ -24,6 +24,14 @@ ContentRouter.get("/topic", topicCtrl.topic_list)
 // Search published articles. Declared before "/:articleId", like the topics
 ContentRouter.get("/search", articleCtrl.search)
 
+// Upload an image to place inside an article
+ContentRouter.post(
+  "/article/image",
+  requireJwtAuth,
+  parser.single("image"),
+  articleCtrl.upload_image
+)
+
 //Create
 ContentRouter.route("/:userId").post(
   requireJwtAuth,

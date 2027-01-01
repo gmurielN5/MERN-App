@@ -5,6 +5,7 @@ import { AuthContext } from "../../../Context/AuthContext"
 import { addLike, unLike } from "../../../Services/ContentService"
 import { User } from "../../User/UserCard/User"
 import { LikeButton } from "../Like/LikeButton"
+import RichText from "../RichText/RichText"
 import moment from "moment"
 
 const ViewTemplate = ({ author, article, setArticle, onEdit }) => {
@@ -54,12 +55,21 @@ const ViewTemplate = ({ author, article, setArticle, onEdit }) => {
       </span>
       <h3 className="pt-4 pb-2">{article.title}</h3>
       <h4>{article.subtitle}</h4>
-      <img
-        src={article.img}
-        className="img-fluid py-4"
-        alt={article.title}
-      ></img>
-      <p className="article-body">{article.body}</p>
+      {article.img ? (
+        <img
+          src={article.img}
+          className="img-fluid py-4"
+          alt={article.title}
+        />
+      ) : (
+        <div className="pt-3" />
+      )}
+      {article.bodyText === undefined ? (
+        // Written before the editor existed: plain text
+        <p className="rich-text article-body">{article.body}</p>
+      ) : (
+        <RichText html={article.body} />
+      )}
       <Col className="d-flex justify-content-end px-0 pb-4">
         <p className="text-muted">{article.likes.length} </p>
         <LikeButton like={like} onClick={clickLikes} />

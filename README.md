@@ -12,6 +12,7 @@ A blogging platform inspired by Medium, built with MongoDB, Express, React and N
 
 - **Accounts:** sign up, log in, edit your profile and avatar, delete your account
 - **Stories:** write, edit and delete articles with a cover image, as drafts or published
+- **Editor:** write the way it will be read, with headings, lists, quotes, links, images, YouTube videos and code blocks
 - **Social:** follow writers, like articles, and filter your feed to the people you follow
 - **Search:** find published articles by title, text or author
 - **Responsive layout** for desktop and mobile
@@ -22,6 +23,7 @@ A blogging platform inspired by Medium, built with MongoDB, Express, React and N
 | --- | --- |
 | **Client** | React 19 (hooks, context and a reducer), React Router 7, Reactstrap / Bootstrap 5, Axios, Vite |
 | **Server** | Node.js, Express, Mongoose, Passport (local and JWT strategies), express-validator |
+| **Editor** | Tiptap, with the HTML cleaned on the server by sanitize-html |
 | **Storage** | MongoDB for data, Cloudinary for images |
 | **Tests** | Vitest, with Supertest and an in-memory MongoDB for the API and React Testing Library for the client |
 
@@ -60,7 +62,7 @@ cd server && npm test   # downloads a temporary MongoDB on the first run
 cd client && npm test
 ```
 
-The API tests focus on authorization: for example, that users cannot edit each other's articles, act on someone else's behalf, or see someone else's drafts, email or password hash.
+The API tests focus on authorization: for example, that users cannot edit each other's articles, act on someone else's behalf, or see someone else's drafts, email or password hash. They also check that scripts cannot be hidden inside an article.
 
 ## Project structure
 

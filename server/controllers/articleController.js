@@ -1,6 +1,7 @@
 const Article = require("../models/article")
 const User = require("../models/user")
 const Topic = require("../models/topic")
+const { bodyFields } = require("../utils/articleBody")
 
 const isAuthor = (article, user) =>
   Boolean(user) && article.author.equals(user._id)
@@ -37,7 +38,13 @@ exports.create = async (req, res, next) => {
   if (!req.profile._id.equals(req.user._id)) return forbidden(res)
 
   const { title, subtitle, body, status, topic } = req.body
-  const newArticle = new Article({ title, subtitle, body, status, topic })
+  const newArticle = new Article({
+    title,
+    subtitle,
+    status,
+    topic,
+    ...bodyFields(body),
+  })
   let imgPath = null
   if (req.file) {
     imgPath = req.file.path
@@ -105,7 +112,8 @@ exports.search = async (req, res, next) => {
       $or: [
         { title: text },
         { subtitle: text },
-        { body: text },
+        { bodyText: text },
+        { bodyText: { $exists: false }, body: text },
         { author: { $in: authors } },
       ],
     })
@@ -192,24 +200,14 @@ exports.update_article = async (req, res, next) => {
 
   const id = req.article._id
   try {
-    let imgPath = null
-    if (req.file) {
-      imgPath = req.file.path
-    }
-
+    // Fields that were not sent are undefined, and keep their current value
     const updatedArticle = {
       title: req.body.title,
       subtitle: req.body.subtitle,
-      body: req.body.body,
-      status: req.body.status,
-      img: imgPath,
+      status: req.body.status || undefined,
+      img: req.file?.path,
+      ...bodyFields(req.body.body),
     }
-    Object.keys(updatedArticle).forEach(
-      (k) =>
-        !updatedArticle[k] &&
-        updatedArticle[k] !== undefined &&
-        delete updatedArticle[k]
-    )
 
     const article = await Article.findByIdAndUpdate(
       id,
@@ -223,6 +221,16 @@ exports.update_article = async (req, res, next) => {
   } catch (error) {
     return next(error)
   }
+}
+
+// Stores an image placed inside an article and returns its address
+exports.upload_image = (req, res) => {
+  if (!req.file) {
+    return res.status(400).json({
+      message: { msgBody: "Choose an image to upload", msgError: true },
+    })
+  }
+  return res.status(201).json({ url: req.file.path })
 }
 
 exports.delete_article = async (req, res, next) => {

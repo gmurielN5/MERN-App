@@ -366,6 +366,299 @@ textarea {
 }
 
 /* ================================= 
+  ARTICLE TEXT, the same while writing and reading
+==================================== */
+.rich-text {
+  font-size: 1.125rem;
+  line-height: 1.7;
+  overflow-wrap: break-word;
+}
+
+.rich-text > * {
+  margin: 0 0 1.25rem;
+}
+
+.rich-text p,
+.rich-text span {
+  font-size: inherit;
+  line-height: inherit;
+  color: inherit;
+}
+
+/* Headings follow the article's title and subtitle */
+.rich-text h2,
+.rich-text h3 {
+  margin-top: 2rem;
+  line-height: 1.3;
+}
+
+.rich-text h2 {
+  font-size: 2rem;
+}
+
+.rich-text h3 {
+  font-family: var(--font-body);
+  font-size: var(--h4-size);
+  font-weight: bold;
+}
+
+.rich-text a {
+  text-decoration: underline;
+}
+
+.rich-text blockquote {
+  padding-left: 1.25rem;
+  border-left: 3px solid var(--black);
+  font-style: italic;
+}
+
+.rich-text ul,
+.rich-text ol {
+  padding-left: 1.5rem;
+}
+
+.rich-text li p,
+.rich-text blockquote p:last-child {
+  margin: 0;
+}
+
+.rich-text pre {
+  padding: 1rem;
+  border-radius: 0.5rem;
+  color: white;
+  background-color: #151515;
+  font-size: 0.9rem;
+}
+
+/* Code inside a sentence */
+.rich-text :not(pre) > code {
+  padding: 0.125rem 0.375rem;
+  border-radius: 0.25rem;
+  color: inherit;
+  background-color: var(--lightGray);
+}
+
+.rich-text img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+.rich-text hr {
+  height: auto;
+  margin: 2.5rem auto;
+  border: 0;
+  text-align: center;
+  background: none;
+  opacity: 1;
+}
+
+.rich-text hr::before {
+  content: '• • •';
+  letter-spacing: 0.5rem;
+}
+
+.rich-text iframe {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  border: 0;
+}
+
+/* ================================= 
+  ARTICLE EDITOR
+==================================== */
+.editor-bar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 1.5rem;
+  background-color: white;
+  border-bottom: 1px solid var(--lightGray);
+}
+
+.editor {
+  min-height: 50vh;
+  cursor: text;
+}
+
+.editor .rich-text {
+  display: flow-root; /* keeps the last margin inside */
+  padding-left: 2.75rem; /* room for the + button */
+  outline: none;
+}
+
+/* Hint on the empty first line */
+.editor .is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  float: left;
+  height: 0;
+  color: var(--gray);
+  pointer-events: none;
+}
+
+.code-block {
+  position: relative;
+}
+
+.code-block pre {
+  margin: 0;
+  padding-right: 3.5rem; /* room for the button */
+}
+
+.code-block .code-hint {
+  position: absolute;
+  color: var(--gray);
+  pointer-events: none;
+}
+
+.code-remove {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  color: white;
+}
+
+.code-remove span {
+  color: inherit;
+}
+
+.editor .ProseMirror-selectednode {
+  outline: 3px solid #0b9bd0;
+}
+
+.editor-page {
+  padding-top: 1.5rem;
+}
+
+.growing-input {
+  display: block;
+  height: auto;
+  padding: 0;
+  border: 0;
+  outline: none;
+  overflow: hidden;
+  background: none;
+}
+
+.growing-input::placeholder {
+  color: var(--gray);
+}
+
+.growing-input.title {
+  font-family: var(--font-header);
+  font-size: var(--h3-size);
+  line-height: 1.2;
+}
+
+.growing-input.subtitle {
+  margin-top: 0.5rem;
+  font-size: var(--h4-size);
+  font-weight: bold;
+}
+
+.editor-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0;
+  border: 0;
+  border-radius: 0.375rem;
+  color: inherit;
+  background: none;
+}
+
+.editor-button.round {
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  color: var(--black);
+  background-color: white;
+}
+
+/* The + button while the cursor is somewhere else */
+.insert-at-end {
+  position: absolute;
+  top: 100%;
+  left: 0;
+}
+
+.insert-at-end.same-line {
+  top: auto;
+  bottom: 1.05rem; /* centers it on the empty last line */
+}
+
+/* A click selects the video instead of playing it */
+.editor iframe {
+  pointer-events: none;
+}
+
+.insert-menu {
+  z-index: 5;
+}
+
+.insert-items {
+  position: absolute;
+  top: 0;
+  left: calc(100% + 0.5rem);
+  display: flex;
+  gap: 0.5rem;
+  background-color: white; /* hides the placeholder */
+}
+
+.format-menu {
+  z-index: 5;
+  display: flex;
+  padding: 0.25rem;
+  border-radius: 0.5rem;
+  color: white;
+  background-color: #151515;
+}
+
+.format-menu span {
+  color: inherit;
+}
+
+.format-menu .editor-button:hover,
+.format-menu .editor-button[aria-pressed='true'] {
+  color: #151515;
+  background-color: white;
+}
+
+.editor-url {
+  width: 18rem;
+  height: 2.25rem;
+  padding: 0 0.75rem;
+  border: 1px solid var(--gray);
+  border-radius: 0.375rem;
+}
+
+.editor-url[aria-invalid='true'] {
+  border-color: #f24d2e;
+  outline-color: #f24d2e;
+}
+
+/* On wide screens the + button goes in the margin */
+@media screen and (min-width: 992px) {
+  .editor-page {
+    padding-top: 5rem;
+  }
+
+  .editor .rich-text {
+    padding-left: 0;
+  }
+
+  .insert-at-end {
+    left: -2.75rem;
+  }
+}
+
+/* ================================= 
   SIDEBAR
 ==================================== */
 .sidebar-link {

@@ -74,6 +74,23 @@ test("a failed upload returns an error and saves nothing", async () => {
   expect(await Article.countDocuments()).toBe(0)
 })
 
+test("an image placed inside an article is uploaded for logged-in users only", async () => {
+  const upload = () =>
+    request(app)
+      .post("/dashboard/article/image")
+      .attach("image", Buffer.from("image"), "photo.jpg")
+  await upload().expect(401)
+  expect(uploaded).toHaveLength(0)
+
+  const res = await upload().set("Authorization", alice.auth).expect(201)
+  expect(res.body).toEqual({ url: IMAGE_URL })
+
+  await request(app)
+    .post("/dashboard/article/image")
+    .set("Authorization", alice.auth)
+    .expect(400)
+})
+
 test("updating an article without a new image keeps the old one", async () => {
   const article = await Article.create({
     title: "Before",

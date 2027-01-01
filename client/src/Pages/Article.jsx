@@ -8,7 +8,7 @@ import Loading from '../Components/Loading/Loading';
 import Message from '../Components/Message/Message';
 
 import View from '../Components/Article/View/View';
-import ArticleForm from '../Components/Article/Form/ArticleForm';
+import ArticleForm from '../Components/Article/Form/LazyArticleForm';
 import { SearchBar } from '../Components/Search/Search';
 import { Profile } from '../Components/User/UserProfile/Profile';
 import { SuggestedPosts } from '../Components/Article/SuggestedPosts/SuggestedPost';
@@ -71,8 +71,8 @@ const Article = () => {
             <>
               {isEditing ? (
                 <ArticleForm
+                  key={article._id}
                   article={article}
-                  isEditing={isEditing}
                   onSaved={handleSaved}
                   onCancel={editing ? () => setEditing(false) : null}
                 />
