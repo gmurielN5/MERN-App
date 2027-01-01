@@ -259,6 +259,24 @@ test('the empty Following feed explains itself and fills after a follow', async 
   expect(screen.queryByText(hint)).not.toBeInTheDocument();
 });
 
+test('the sidebar marks the current page and names its icons on hover', async () => {
+  localStorage.setItem('token', 'valid');
+  openApp('/dashboard');
+  const home = await screen.findByRole('link', { name: 'Home' });
+  const write = screen.getByRole('link', { name: 'Write a story' });
+  expect(home).toHaveAttribute('aria-current', 'page');
+  expect(write).not.toHaveAttribute('aria-current');
+
+  await userEvent.hover(write.querySelector('svg'));
+  expect(await screen.findByRole('tooltip')).toHaveTextContent(
+    'Write a story'
+  );
+
+  await userEvent.click(write);
+  expect(write).toHaveAttribute('aria-current', 'page');
+  expect(home).not.toHaveAttribute('aria-current');
+});
+
 describe('reading your own article', () => {
   const own = { ...post, author: alice._id, body: 'First version' };
 

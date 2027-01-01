@@ -1,5 +1,5 @@
 import React, { useState, useContext } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, NavLink } from 'react-router-dom';
 import { AuthContext } from '../../Context/AuthContext';
 import { removeToken } from '../../util';
 import {
@@ -22,6 +22,23 @@ import {
 } from 'react-bootstrap-icons';
 
 import Avatar from '../User/Avatar/Avatar';
+import Tooltip from '../Utils/Tooltip/Tooltip';
+
+// An icon with a tooltip on the sidebar, plain text in the mobile menu
+const SidebarLink = ({ to, label, icon: Icon, className }) => (
+  <NavItem className={className}>
+    <NavLink to={to} end className="sidebar-link" aria-label={label}>
+      <span className="d-none d-sm-block">
+        <Tooltip text={label}>
+          <span className="sidebar-icon">
+            <Icon size={24} />
+          </span>
+        </Tooltip>
+      </span>
+      <p className="d-sm-none">{label}</p>
+    </NavLink>
+  </NavItem>
+);
 
 const AuthenticatedNav = () => {
   const { store, setIsAuthenticated, dispatch } =
@@ -56,28 +73,22 @@ const AuthenticatedNav = () => {
         </Container>
         <Collapse isOpen={isOpen} navbar>
           <Nav navbar vertical="sm" className="sidebar-nav pt-5">
-            <NavItem className="pt-5 d-none d-sm-block">
-              <Link to="/dashboard">
-                <House size={24} />
-              </Link>
-            </NavItem>
-
-            <NavItem>
-              <Link to={`/dashboard/stories`}>
-                <span className="d-none d-sm-block">
-                  <FileText size={24} />
-                </span>
-                <p className="d-sm-none">Your stories </p>
-              </Link>
-            </NavItem>
-            <NavItem>
-              <Link to={`/dashboard/new`}>
-                <span className="d-none d-sm-block">
-                  <PencilSquare size={24} />
-                </span>
-                <p className="d-sm-none">Write a story</p>
-              </Link>
-            </NavItem>
+            <SidebarLink
+              to="/dashboard"
+              label="Home"
+              icon={House}
+              className="d-none d-sm-block"
+            />
+            <SidebarLink
+              to="/dashboard/stories"
+              label="Your stories"
+              icon={FileText}
+            />
+            <SidebarLink
+              to="/dashboard/new"
+              label="Write a story"
+              icon={PencilSquare}
+            />
             <NavItem className="d-sm-none">
               <Link to={`/dashboard/settings`}>
                 <p className="d-sm-none">Setting</p>
@@ -89,7 +100,7 @@ const AuthenticatedNav = () => {
 
             <UncontrolledDropdown
               direction="up"
-              className="d-none d-sm-block"
+              className="sidebar-account d-none d-sm-block"
             >
               <DropdownToggle className="toggle p-0">
                 <Avatar user={store.user} size="thumbnail" />
