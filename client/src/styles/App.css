@@ -211,6 +211,18 @@ hr {
   text-decoration: none;
 }
 
+/* Line under the selected feed on the dashboard */
+.btn.feed-tab {
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+}
+
+.btn.feed-tab[aria-pressed='true'] {
+  color: #000;
+  border-bottom-color: #000;
+}
+
 .btn-secondary {
   border: none;
   background-color: white;

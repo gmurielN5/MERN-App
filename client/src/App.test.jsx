@@ -223,6 +223,20 @@ describe('publishing', () => {
   });
 });
 
+test('the selected feed tab is marked as active', async () => {
+  localStorage.setItem('token', 'valid');
+  api['GET /dashboard/following/alice-id'] = () => ok({ articles: [] });
+  openApp('/dashboard');
+  const forYou = await screen.findByRole('button', { name: 'For You' });
+  const following = screen.getByRole('button', { name: 'Following' });
+  expect(forYou).toHaveAttribute('aria-pressed', 'true');
+  expect(following).toHaveAttribute('aria-pressed', 'false');
+
+  await userEvent.click(following);
+  expect(forYou).toHaveAttribute('aria-pressed', 'false');
+  expect(following).toHaveAttribute('aria-pressed', 'true');
+});
+
 describe('reading your own article', () => {
   const own = { ...post, author: alice._id, body: 'First version' };
 
