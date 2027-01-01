@@ -1,35 +1,39 @@
 const { body, validationResult } = require("express-validator")
-const userValidation = () => {
-  return [
-    // email validation
-    body("email")
-      .isEmail()
-      .notEmpty()
-      .withMessage("Not all fields have been entered.")
-      .bail(),
-    // password validation
-    body("password")
-      .notEmpty()
-      .withMessage("Not all fields have been entered.")
-      .isLength({ min: 8 })
-      .withMessage("password must be at least 12 chars long")
-      .matches(/\d/)
-      .withMessage("password must contain a number"),
-  ]
-}
+
+const MISSING = "Not all fields have been entered."
+
+const required = (field) =>
+  body(field, MISSING).isString().bail().trim().notEmpty().bail()
+
+// Not trimmed: a space can be part of a password
+const requiredPassword = () =>
+  body("password", MISSING).isString().bail().notEmpty().bail()
+
+const signupValidation = () => [
+  required("email").isEmail().withMessage("Enter a valid email address"),
+  required("username"),
+  requiredPassword()
+    .isLength({ min: 8 })
+    .withMessage("The password must be at least 8 characters long")
+    .matches(/[a-zA-Z]/)
+    .withMessage("The password must contain a letter")
+    .matches(/\d/)
+    .withMessage("The password must contain a number"),
+]
+
+// The password rules are for new passwords: here it is either right or wrong
+const loginValidation = () => [required("email"), requiredPassword()]
 
 const validate = (req, res, next) => {
-  const errors = validationResult(req)
-  if (errors.isEmpty()) {
-    return next()
-  }
-  let extractedErrors = []
-  errors.array().map((err) => (extractedErrors = err.msg))
+  const [error] = validationResult(req).array()
+  if (!error) return next()
   return res.status(422).json({
-    message: { msgBody: extractedErrors, msgError: true },
+    message: { msgBody: error.msg, msgError: true },
   })
 }
+
 module.exports = {
-  userValidation,
+  signupValidation,
+  loginValidation,
   validate,
 }

@@ -1,17 +1,24 @@
 //Import Package
 const express = require('express');
 const cors = require('cors');
+const helmet = require('helmet');
 const mongoose = require('mongoose');
 const passport = require('passport');
 const morgan = require('morgan');
 const path = require('path');
 require('dotenv').config({ quiet: true });
 require('./controllers/authController'); // Passport Strategy
+const { notFound, errorHandler } = require('./Middleware/ErrorHandler');
 
 const PORT = process.env.PORT || 5000;
 
 const app = express();
 
+// On the hosting platform requests come through a proxy. Trusting it gives the
+// visitor's own address, which the login limit needs.
+if (process.env.NODE_ENV === 'production') app.set('trust proxy', 1);
+
+app.use(helmet());
 app.use(express.urlencoded({ extended: false }));
 app.use(express.json());
 if (process.env.NODE_ENV !== 'test') app.use(morgan('dev'));
@@ -39,25 +46,8 @@ app.use('/', authRouter);
 app.use('/user', protectedRouteUser);
 app.use('/dashboard', ProtectedRouteArticle);
 
-// Error Middleware
-app.use((req, res, next) => {
-  const err = new Error('Not found');
-  err.status = 404;
-  if (err.name === 'UnauthorizedError') {
-    res.status(err.status);
-  }
-  next(err);
-});
-
-//ERROR HANDLER
-app.use((err, req, res, next) => {
-  res.status(err.status || 500);
-  res.json({
-    error: {
-      message: err.message,
-    },
-  });
-});
+app.use(notFound);
+app.use(errorHandler);
 
 // Connect and listen only when run directly, so tests can import the app
 if (require.main === module) {

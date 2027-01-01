@@ -48,6 +48,8 @@ The API runs on http://localhost:8000.
 
 To fill the database with sample articles, run `npm run seed`. It can be run again to reset them, and never changes other people's accounts or articles. Set `SEED_PASSWORD` in `.env` first if you want to log in as a sample writer, such as `maya@example.com`.
 
+The sample data includes the topics. Only an admin can add more through the API: set `isAdmin` to `true` on a user in the database.
+
 **2. Start the client** in a second terminal
 
 ```sh

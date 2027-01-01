@@ -1,5 +1,5 @@
 import React, { useState, useContext } from 'react';
-import { useNavigate, useLocation, Link } from 'react-router-dom';
+import { Navigate, useLocation, Link } from 'react-router-dom';
 import {
   Container,
   Row,
@@ -16,12 +16,13 @@ import { setToken } from '../util';
 
 const LoginForm = () => {
   const [user, setUser] = useState({ email: '', password: '' });
-  const { setIsAuthenticated, dispatch } = useContext(AuthContext);
+  const { isAuthenticated, setIsAuthenticated, dispatch } =
+    useContext(AuthContext);
 
-  let navigate = useNavigate();
   let location = useLocation();
 
-  let from = location.state?.from?.pathname || '/dashboard';
+  // The page that asked to log in, with its search part
+  let from = location.state?.from || '/dashboard';
 
   const onChange = (e) => {
     setUser({ ...user, [e.target.name]: e.target.value });
@@ -37,10 +38,12 @@ const LoginForm = () => {
 
       await setToken('token', response.data.token);
       setIsAuthenticated(true);
-      navigate(from, { replace: true });
     };
     login();
   };
+
+  // After logging in, or when already logged in
+  if (isAuthenticated) return <Navigate to={from} replace />;
 
   return (
     <Container className="sc pt-5">

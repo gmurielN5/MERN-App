@@ -54,25 +54,30 @@ exports.topic_detail = async (req, res, next) => {
   }
 };
 
-//POST request for creating Topic.
+//POST request for creating Topic. Only for admins.
 exports.topic_create = async (req, res, next) => {
   try {
+    if (!req.user.isAdmin) {
+      return res.status(403).json({
+        message: { msgBody: 'Authorization denied', msgError: true },
+      });
+    }
+
     const topic = new Topic({ name: req.body.name });
-    const ReqTopic = await Topic.findOne({ name: req.body.name });
-    if (ReqTopic) {
+    await topic.validate();
+    if (await Topic.exists({ name: topic.name })) {
       return res.status(400).json({
         message: { msgBody: 'Topic already exist', msgError: true },
       });
-    } else {
-      await topic.save();
-      return res.status(201).json({
-        topic,
-        message: {
-          msgBody: 'topic succesfully created',
-          msgError: false,
-        },
-      });
     }
+    await topic.save();
+    return res.status(201).json({
+      topic,
+      message: {
+        msgBody: 'topic succesfully created',
+        msgError: false,
+      },
+    });
   } catch (error) {
     return next(error);
   }

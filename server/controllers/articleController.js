@@ -46,6 +46,8 @@ const invalidTopics = (res) =>
   })
 
 exports.articleByID = async (req, res, next, id) => {
+  if (!mongoose.isObjectIdOrHexString(id)) return notFound(res)
+
   try {
     const article = await Article.findById(id).populate("topic")
     if (!article) return notFound(res)
@@ -295,6 +297,8 @@ exports.delete_article = async (req, res, next) => {
 }
 
 exports.like = async (req, res, next) => {
+  if (!mongoose.isObjectIdOrHexString(req.body.articleId)) return notFound(res)
+
   try {
     let article = await Article.findOneAndUpdate(
       visibleTo(req.user, req.body.articleId),
@@ -317,6 +321,8 @@ exports.like = async (req, res, next) => {
 }
 
 exports.unlike = async (req, res, next) => {
+  if (!mongoose.isObjectIdOrHexString(req.body.articleId)) return notFound(res)
+
   try {
     let article = await Article.findOneAndUpdate(
       visibleTo(req.user, req.body.articleId),

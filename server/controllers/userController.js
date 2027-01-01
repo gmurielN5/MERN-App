@@ -1,3 +1,4 @@
+const mongoose = require('mongoose');
 const User = require('../models/user');
 const Article = require('../models/article');
 
@@ -6,18 +7,24 @@ const PUBLISHED_ARTICLES = {
   match: { status: 'Published' },
 };
 
+const userNotFound = (res) =>
+  res.status(404).json({
+    message: { msgBody: 'User not found', msgError: true },
+  });
+
+const badRequest = (res, msgBody) =>
+  res.status(400).json({ message: { msgBody, msgError: true } });
+
 //Profile User //
 /**
  * Load user and append to req.
  */
 exports.userByID = async (req, res, next, id) => {
+  if (!mongoose.isObjectIdOrHexString(id)) return userNotFound(res);
+
   try {
     const user = await User.findById(id);
-    if (!user) {
-      return res.status(404).json({
-        message: { msgBody: 'User not found', msgError: true },
-      });
-    }
+    if (!user) return userNotFound(res);
     req.profile = user;
     next();
   } catch (error) {
@@ -56,44 +63,31 @@ exports.update = async (req, res, next) => {
         message: { msgBody: 'Authorization denied', msgError: true },
       });
 
-    let avatarPath = null;
-    if (req.file) {
-      avatarPath = req.file.path;
-    }
-
-    const existingUser = await User.findOne({
-      username: req.body.username,
-    });
-    if (existingUser && existingUser.id !== ReqUser.id) {
-      return res.status(400).json({
-        message: {
-          msgBody: 'Username already exist',
-          msgError: true,
-        },
-      });
-    }
-
-    if (req.body.username === '') {
-      return res.status(400).json({
-        message: { msgBody: 'Username is required', msgError: true },
-      });
-    }
-
+    // Fields that were not sent are undefined, and keep their current value
+    const { username, about } = req.body;
     const updatedUser = {
-      avatar: avatarPath,
-      username: req.body.username,
-      about: req.body.about,
+      avatar: req.file?.path,
+      username: typeof username === 'string' ? username.trim() : username,
+      // Forms send a line break as two characters, which would count twice
+      about:
+        typeof about === 'string' ? about.replace(/\r\n/g, '\n') : about,
     };
-    Object.keys(updatedUser).forEach(
-      (k) =>
-        !updatedUser[k] &&
-        updatedUser[k] !== undefined &&
-        delete updatedUser[k]
-    );
+
+    if (username !== undefined) {
+      if (typeof username !== 'string' || !updatedUser.username) {
+        return badRequest(res, 'Username is required');
+      }
+      const existingUser = await User.exists({
+        username: updatedUser.username,
+        _id: { $ne: ReqUser._id },
+      });
+      if (existingUser) return badRequest(res, 'Username already exist');
+    }
+
     const user = await User.findByIdAndUpdate(
       ReqUser.id,
       { $set: updatedUser },
-      { returnDocument: 'after' }
+      { returnDocument: 'after', runValidators: true }
     );
 
     res.status(200).json({
@@ -119,8 +113,15 @@ exports.remove = async (req, res, next) => {
         message: { msgBody: 'Authorization denied', msgError: true },
       });
 
+    const id = req.user._id;
     await Promise.all([
-      Article.deleteMany({ author: req.user.id }),
+      Article.deleteMany({ author: id }),
+      // Other people's follows and likes should not count a deleted account
+      Article.updateMany({ likes: id }, { $pull: { likes: id } }),
+      User.updateMany(
+        { $or: [{ followers: id }, { following: id }] },
+        { $pull: { followers: id, following: id } }
+      ),
       User.findOneAndDelete({ _id: ReqUser.id }),
     ]);
     return res.status(200).json({
@@ -136,40 +137,35 @@ exports.remove = async (req, res, next) => {
 };
 
 /**
- * Add Following to user profile.
+ * Follow a user: updates both their followers and the user's following.
  */
-exports.addFollowing = async (req, res, next) => {
-  try {
-    await User.findByIdAndUpdate(req.user._id, {
-      $addToSet: { following: req.body.followId },
-    });
-
-    next();
-  } catch (error) {
-    return next(error);
+exports.follow = async (req, res, next) => {
+  const { followId } = req.body;
+  if (!mongoose.isObjectIdOrHexString(followId)) return userNotFound(res);
+  if (req.user._id.equals(followId)) {
+    return badRequest(res, 'You cannot follow yourself');
   }
-};
 
-/**
- * Add Follower to user profile.
- */
-exports.addFollower = async (req, res, next) => {
   try {
     const user = await User.findByIdAndUpdate(
-      req.body.followId,
+      followId,
       { $addToSet: { followers: req.user._id } },
       { returnDocument: 'after' }
     )
       .select(User.PUBLIC_FIELDS)
-      .populate(PUBLISHED_ARTICLES)
-      .exec();
+      .populate(PUBLISHED_ARTICLES);
+    if (!user) return userNotFound(res);
+
+    await User.findByIdAndUpdate(req.user._id, {
+      $addToSet: { following: followId },
+    });
 
     return res.status(201).json({
       userId: req.user.id,
-      followId: req.body.followId,
+      followId,
       user,
       message: {
-        msgBody: `${req.user.id} start following ${req.body.followId} `,
+        msgBody: `${req.user.id} start following ${followId} `,
         msgError: false,
       },
     });
@@ -179,38 +175,30 @@ exports.addFollower = async (req, res, next) => {
 };
 
 /**
- * Remove Following to user profile.
+ * Unfollow a user. Also works when their account no longer exists.
  */
-exports.removeFollowing = async (req, res, next) => {
+exports.unfollow = async (req, res, next) => {
+  const { unfollowId } = req.body;
+  if (!mongoose.isObjectIdOrHexString(unfollowId)) return userNotFound(res);
+
   try {
     await User.findByIdAndUpdate(req.user._id, {
-      $pull: { following: req.body.unfollowId },
+      $pull: { following: unfollowId },
     });
-    next();
-  } catch (error) {
-    return next(error);
-  }
-};
-/**
- * Remove Follower to user profile.
- */
-exports.removeFollower = async (req, res, next) => {
-  try {
     const user = await User.findByIdAndUpdate(
-      req.body.unfollowId,
+      unfollowId,
       { $pull: { followers: req.user._id } },
       { returnDocument: 'after' }
     )
       .select(User.PUBLIC_FIELDS)
-      .populate(PUBLISHED_ARTICLES)
-      .exec();
+      .populate(PUBLISHED_ARTICLES);
 
     return res.status(201).json({
       userId: req.user.id,
-      unfollowId: req.body.unfollowId,
+      unfollowId,
       user,
       message: {
-        msgBody: `${req.user.id} unfollowed ${req.body.unfollowId} `,
+        msgBody: `${req.user.id} unfollowed ${unfollowId} `,
         msgError: false,
       },
     });

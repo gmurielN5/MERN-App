@@ -18,6 +18,7 @@ import {
   insertBlock,
   isOnEmptyLine,
 } from './commands';
+import { IMAGE_TYPES } from '../../util';
 
 const OPTIONS = { placement: 'left', offset: 8, flip: false, shift: false };
 
@@ -69,7 +70,7 @@ const InsertMenu = ({ editor, onImage }) => {
       <input
         ref={fileInput}
         type="file"
-        accept="image/*"
+        accept={IMAGE_TYPES.join()}
         aria-label="Image for the article"
         className="d-none"
         onChange={handleFile}

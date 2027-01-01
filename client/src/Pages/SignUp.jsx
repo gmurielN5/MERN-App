@@ -1,5 +1,5 @@
-import React, { useState, useRef, useEffect } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import React, { useContext, useState, useRef, useEffect } from 'react';
+import { Link, Navigate, useNavigate } from 'react-router-dom';
 import {
   Container,
   Row,
@@ -10,11 +10,13 @@ import {
   Input,
   Label,
 } from 'reactstrap';
+import { AuthContext } from '../Context/AuthContext';
 import { Register } from '../Services/AuthService';
 
 import Message from '../Components/Message/Message';
 
 const RegisterForm = () => {
+  const { isAuthenticated } = useContext(AuthContext);
   const [user, setUser] = useState({
     email: '',
     username: '',
@@ -59,6 +61,8 @@ const RegisterForm = () => {
         setMessage(error.message);
       });
   };
+
+  if (isAuthenticated) return <Navigate to="/dashboard" replace />;
 
   return (
     <Container className="sc pt-5">

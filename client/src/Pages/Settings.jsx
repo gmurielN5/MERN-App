@@ -11,9 +11,10 @@ import {
 } from 'reactstrap';
 import { AuthContext } from '../Context/AuthContext';
 import { updateProfile, deleteUser } from '../Services/UserService';
-import { removeToken } from '../util';
+import { getImageProblem, removeToken } from '../util';
 import Editable from '../Components/Utils/FormGrid/Editable';
 import ImageUpload from '../Components/Utils/ImageUpload/Upload';
+import ConfirmButton from '../Components/Utils/ConfirmButton/ConfirmButton';
 
 const Settings = () => {
   const { store, dispatch, setIsAuthenticated } =
@@ -25,7 +26,7 @@ const Settings = () => {
     about: user.about || '',
   });
   const [fileData, setFileData] = useState();
-  const [avatar, setFile] = useState('');
+  const [fileError, setFileError] = useState('');
   const [imgpreview, setImgpreview] = useState('');
   const inputRef = useRef({});
 
@@ -35,19 +36,23 @@ const Settings = () => {
 
   // avatar image
   const handleFileChange = ({ target }) => {
-    setFileData(target.files[0]);
-    setFile(target.value);
+    const [file] = target.files;
+    if (!file) return; // the file window was cancelled
+    const problem = getImageProblem(file);
+    setFileError(problem);
+    if (problem) return;
+    setFileData(file);
     const reader = new FileReader();
     reader.onload = (e) => {
       setImgpreview(reader.result);
     };
-    reader.readAsDataURL(target.files[0]);
+    reader.readAsDataURL(file);
   };
 
   const onSubmit = (e) => {
     e.preventDefault();
     const formdata = new FormData();
-    formdata.append('avatar', fileData);
+    if (fileData) formdata.append('avatar', fileData);
     formdata.append('username', update.username);
     formdata.append('about', update.about);
     updateProfile(user._id, formdata, dispatch);
@@ -79,7 +84,7 @@ const Settings = () => {
                 }
                 childRef={inputRef}
                 type="input"
-                label=" Your bio appears on your Profile page. Max 160 characters."
+                label="Your username appears on your Profile page and with your stories."
                 className="formtext p-0"
               >
                 <Input
@@ -111,6 +116,7 @@ const Settings = () => {
               >
                 <Input
                   type="textarea"
+                  maxLength={160}
                   ref={inputRef}
                   name="about"
                   className="formtext p-0"
@@ -131,8 +137,13 @@ const Settings = () => {
                   </Label>
                   <span className="text-muted">
                     Your photo appears on your Profile page and with
-                    your stories. File type: JPG, PNG
+                    your stories. JPG, PNG, GIF, WebP or AVIF, up to 10 MB.
                   </span>
+                  {fileError ? (
+                    <span className="text-danger" role="alert">
+                      {fileError}
+                    </span>
+                  ) : null}
                 </Col>
 
                 {imgpreview ? (
@@ -154,7 +165,6 @@ const Settings = () => {
                 ) : null}
 
                 <ImageUpload
-                  value={avatar}
                   handleFileChange={handleFileChange}
                   text="Edit"
                 />
@@ -182,14 +192,16 @@ const Settings = () => {
             </span>
           </Col>
           <Col className="text-end p-0">
-            <Button
+            <ConfirmButton
               color="danger"
-              type="submit"
               className="mt-2"
-              onClick={() => handleDeleteUser(user._id)}
+              title="Delete your account?"
+              text="Your account and all of your stories will be deleted. This can't be undone."
+              confirmLabel="Delete account"
+              onConfirm={() => handleDeleteUser(user._id)}
             >
               Delete
-            </Button>
+            </ConfirmButton>
           </Col>
         </Row>
       </Container>

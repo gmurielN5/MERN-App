@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { isSessionExpired } from '../../../util';
 
 const SAVE_AFTER = 2000; // milliseconds after the first unsaved change
 const RETRY_AFTER = 10000;
@@ -6,7 +7,7 @@ const RETRY_AFTER = 10000;
 // Saves while someone is writing. `save` returns a promise, and is never
 // called again before the previous call has finished.
 //
-// status      '', 'saving', 'saved' or 'failed'
+// status      '', 'saving', 'saved', 'failed' or 'expired' (logged out)
 // changed()   call it after every change
 // stop()      forget the unsaved changes, and wait for a save in progress
 export const useAutosave = (save) => {
@@ -38,13 +39,13 @@ export const useAutosave = (save) => {
     hasChanges.current = false;
     setStatus('saving');
     saving.current = latestSave.current().then(
-      () => true,
-      () => false
+      () => 'saved',
+      (error) => (isSessionExpired(error) ? 'expired' : 'failed')
     );
-    const isSaved = await saving.current;
+    const result = await saving.current;
     saving.current = null;
-    setStatus(isSaved ? 'saved' : 'failed');
-    if (!isSaved) {
+    setStatus(result);
+    if (result !== 'saved') {
       hasChanges.current = true;
       if (isMounted.current) schedule(RETRY_AFTER);
     }

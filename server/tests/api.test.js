@@ -158,15 +158,21 @@ describe("topics", () => {
     await request(app).get("/dashboard/topic/nonsense").expect(404)
   })
 
-  test("only logged-in users can create a topic", async () => {
-    const create = () =>
-      request(app).post("/dashboard/topic/create").send({ name: "News" })
+  test("only admins can create a topic", async () => {
+    const create = (name = "News") =>
+      request(app).post("/dashboard/topic/create").send({ name })
 
     await create().expect(401)
+    const alice = await createAccount("alice")
+    await create().set("Authorization", alice.auth).expect(403)
     expect(await Topic.countDocuments()).toBe(0)
 
-    const alice = await createAccount("alice")
+    await User.findByIdAndUpdate(alice.id, { isAdmin: true })
     await create().set("Authorization", alice.auth).expect(201)
+    await create().set("Authorization", alice.auth).expect(400)
+    for (const name of ["", "ab", { $ne: null }]) {
+      await create(name).set("Authorization", alice.auth).expect(400)
+    }
     expect(await Topic.countDocuments()).toBe(1)
   })
 })

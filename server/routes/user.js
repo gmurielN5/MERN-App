@@ -16,14 +16,12 @@ UserRoute.route("/:userId")
 
 UserRoute.route("/user/follow").put(
   requireJwtAuth,
-  userCtrl.addFollowing,
-  userCtrl.addFollower
+  userCtrl.follow
 )
 
 UserRoute.route("/user/unfollow").put(
   requireJwtAuth,
-  userCtrl.removeFollowing,
-  userCtrl.removeFollower
+  userCtrl.unfollow
 )
 
 UserRoute.param("userId", userCtrl.userByID)

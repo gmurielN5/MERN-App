@@ -3,10 +3,11 @@ const passport = require('passport');
 const jwt = require('jsonwebtoken');
 const UserModel = require('../models/user');
 const {
-  userValidation,
+  signupValidation,
+  loginValidation,
   validate,
 } = require('../Middleware/ValidationSchema');
-const { check, body } = require('express-validator');
+const loginLimiter = require('../Middleware/LoginLimiter');
 
 const AuthRouter = express.Router();
 
@@ -22,7 +23,7 @@ const duplicateAccount = (res, field) =>
 
 AuthRouter.post(
   '/signup',
-  userValidation(),
+  signupValidation(),
   validate,
   async (req, res, next) => {
     try {
@@ -66,8 +67,9 @@ AuthRouter.post(
 
 AuthRouter.post(
   '/login',
-  userValidation(),
+  loginValidation(),
   validate,
+  loginLimiter,
   async (req, res, next) => {
     passport.authenticate('local', async (err, user, info) => {
       try {

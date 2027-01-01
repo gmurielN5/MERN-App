@@ -1,5 +1,5 @@
 import React, { useContext, useEffect, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { Button, Container, Form } from 'reactstrap';
 import { AuthContext } from '../../../Context/AuthContext';
 import {
@@ -13,6 +13,9 @@ import RichTextEditor from '../../Editor/RichTextEditor';
 import TopicPicker from '../../Topics/TopicPicker/TopicPicker';
 import { findChanges, forgetChanges, keepChanges } from './localChanges';
 import { useAutosave } from './useAutosave';
+import { getImageProblem, IMAGE_TYPES } from '../../../util';
+
+const NOT_SAVED = 'Not saved. Try again.';
 
 const isBlank = (html) => !html || html === '<p></p>';
 
@@ -66,6 +69,9 @@ const ArticleForm = ({ article, onCreated, onSaved, onCancel }) => {
   const handleCover = (e) => {
     const [file] = e.target.files;
     if (!file) return;
+    const problem = getImageProblem(file);
+    setError(problem);
+    if (problem) return;
     setCover({ file, preview: URL.createObjectURL(file) });
     autosave.changed();
   };
@@ -107,6 +113,7 @@ const ArticleForm = ({ article, onCreated, onSaved, onCancel }) => {
       dispatch
     );
     handleSaved(newVersion);
+    setError((current) => (current === NOT_SAVED ? '' : current));
     if (isNew && isMounted.current) onCreated?.(newVersion);
   });
 
@@ -127,7 +134,7 @@ const ArticleForm = ({ article, onCreated, onSaved, onCancel }) => {
   };
 
   const savePost = (status) =>
-    showProgress('Saving…', 'Not saved. Try again.', async () => {
+    showProgress('Saving…', NOT_SAVED, async () => {
       await autosave.stop();
       const formdata = getFormData(status);
       // A new article may have been saved by itself already
@@ -150,6 +157,25 @@ const ArticleForm = ({ article, onCreated, onSaved, onCancel }) => {
       return true;
     });
 
+  const addImage = async (file) => {
+    const problem = getImageProblem(file);
+    if (problem) {
+      setError(problem);
+      return undefined;
+    }
+    return showProgress(
+      'Uploading image…',
+      'Image not uploaded. Try again.',
+      () => uploadImage(file, dispatch)
+    );
+  };
+
+  // Found while saving by itself, or after clicking a button
+  const isExpired =
+    autosave.status === 'expired' ||
+    (error !== '' && Boolean(store.message?.isExpired));
+  const hasFailed = error || isExpired || autosave.status === 'failed';
+
   const handleSubmit = (e) => {
     e.preventDefault();
     savePost(isDraft ? 'Draft' : 'Published');
@@ -159,18 +185,27 @@ const ArticleForm = ({ article, onCreated, onSaved, onCancel }) => {
     <Form onSubmit={handleSubmit}>
       <div className="editor-bar">
         <span
-          className={`me-auto ${
-            error || autosave.status === 'failed' ? 'text-danger' : ''
-          }`}
+          className={`me-auto ${hasFailed ? 'text-danger' : ''}`}
           role="status"
         >
-          {progress ||
+          {progress ? (
+            progress
+          ) : isExpired ? (
+            // In a new tab, so the text stays here and can be saved afterwards
+            <>
+              Not saved: your session has ended.{' '}
+              <Link to="/login" target="_blank">
+                Log in again
+              </Link>
+            </>
+          ) : (
             error ||
             getStatusText(
               isDraft,
               autosave.status,
               restored || autosave.status === 'saved'
-            )}
+            )
+          )}
         </span>
         {onCancel ? (
           <Button color="light" type="button" onClick={handleCancel}>
@@ -230,7 +265,7 @@ const ArticleForm = ({ article, onCreated, onSaved, onCancel }) => {
         <input
           ref={coverInput}
           type="file"
-          accept="image/*"
+          accept={IMAGE_TYPES.join()}
           aria-label="Cover image"
           className="d-none"
           onChange={handleCover}
@@ -255,11 +290,7 @@ const ArticleForm = ({ article, onCreated, onSaved, onCancel }) => {
             body.current = html;
             autosave.changed();
           }}
-          uploadImage={(file) =>
-            showProgress('Uploading image…', 'Image not uploaded. Try again.', () =>
-              uploadImage(file, dispatch)
-            )
-          }
+          uploadImage={addImage}
         />
       </Container>
     </Form>
