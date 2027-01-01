@@ -210,6 +210,124 @@ test("the feed has the newest articles and the most liked ones", async () => {
   expect(body.trending[0].author).not.toHaveProperty("email")
 })
 
+describe("pages of articles", () => {
+  const DAY = 24 * 60 * 60 * 1000
+  const START = Date.UTC(2026, 0, 1)
+  let alice
+  let bob
+
+  // Article 0 is the newest
+  const createMany = (author, count, sameDate) =>
+    Article.insertMany(
+      Array.from({ length: count }, (_, index) => ({
+        title: `${author.name} ${index}`,
+        author: author.id,
+        status: "Published",
+        publishedDate: new Date(START - (sameDate ? 0 : index * DAY)),
+      }))
+    )
+
+  const readAll = async (firstPath, nextPath, auth = "") => {
+    const pages = []
+    let path = firstPath
+    while (path) {
+      const { body } = await request(app)
+        .get(path)
+        .set("Authorization", auth)
+        .expect(200)
+      pages.push(body.articles.map(({ title }) => title))
+      path = body.nextCursor && `${nextPath}?cursor=${body.nextCursor}`
+    }
+    return pages
+  }
+
+  beforeEach(async () => {
+    alice = { name: "alice", ...(await createAccount("alice")) }
+    bob = { name: "bob", ...(await createAccount("bob")) }
+  })
+
+  test("the feed gives 6 at a time, each article once", async () => {
+    await createMany(alice, 14)
+    await Article.create({ title: "Draft", author: alice.id })
+    const pages = await readAll("/dashboard", "/dashboard/articles")
+    expect(pages.map((page) => page.length)).toEqual([6, 6, 2])
+    expect(pages.flat()).toEqual(
+      Array.from({ length: 14 }, (_, index) => `alice ${index}`)
+    )
+  })
+
+  test("there is no next page after exactly one full page", async () => {
+    await createMany(alice, 6)
+    const { body } = await request(app).get("/dashboard").expect(200)
+    expect(body.articles).toHaveLength(6)
+    expect(body.nextCursor).toBeNull()
+  })
+
+  test("articles with the same date are neither skipped nor repeated", async () => {
+    await createMany(alice, 13, true)
+    const titles = (await readAll("/dashboard", "/dashboard/articles")).flat()
+    expect(titles).toHaveLength(13)
+    expect(new Set(titles).size).toBe(13)
+  })
+
+  test("a new article does not move the next page", async () => {
+    await createMany(alice, 8)
+    const first = await request(app).get("/dashboard").expect(200)
+    await Article.create({
+      title: "New",
+      author: alice.id,
+      status: "Published",
+    })
+    const second = await request(app)
+      .get(`/dashboard/articles?cursor=${first.body.nextCursor}`)
+      .expect(200)
+    expect(second.body.articles.map(({ title }) => title)).toEqual([
+      "alice 6",
+      "alice 7",
+    ])
+    expect(second.body.articles[0].author).not.toHaveProperty("email")
+  })
+
+  test("the following feed has pages too, with followed writers only", async () => {
+    await createMany(alice, 8)
+    await createMany(bob, 8)
+    await User.findByIdAndUpdate(bob.id, { following: [alice.id] })
+    const path = `/dashboard/following/${bob.id}`
+    const pages = await readAll(path, path, bob.auth)
+    expect(pages.map((page) => page.length)).toEqual([6, 2])
+    expect(pages.flat().every((title) => title.startsWith("alice"))).toBe(true)
+  })
+
+  test("a cursor that is not valid is refused", async () => {
+    for (const cursor of ["", "abc", "1-2", `${START}-${"z".repeat(24)}`]) {
+      await request(app).get(`/dashboard/articles?cursor=${cursor}`).expect(400)
+    }
+  })
+
+  test("suggests at most 5 writers, the most followed first", async () => {
+    await User.insertMany(
+      Array.from({ length: 6 }, (_, index) => ({
+        username: `writer${index}`,
+        email: `writer${index}@example.com`,
+        password: "password1",
+      }))
+    )
+    const writers = await User.find({ username: /^writer/ })
+    for (const { id } of writers) await createMany({ id, name: "w" }, 1)
+    await User.updateOne(
+      { username: "writer5" },
+      { followers: [alice.id, bob.id] }
+    )
+    const { body } = await request(app).get("/dashboard").expect(200)
+    expect(body.users).toHaveLength(5)
+    expect(body.users[0].username).toBe("writer5")
+    // Alice and Bob have not published anything
+    expect(body.users.every((user) => /^writer/.test(user.username))).toBe(true)
+    expect(body.users[0]).not.toHaveProperty("password")
+    expect(body.users[0]).not.toHaveProperty("email")
+  })
+})
+
 describe("search", () => {
   const search = (q) => request(app).get("/dashboard/search").query({ q })
   const titles = (res) => res.body.articles.map((article) => article.title)

@@ -24,6 +24,7 @@ export const AuthContextProvider = ({ children }) => {
     user: null,
     users: [],
     articles: [],
+    nextCursor: null, // the next page of articles, if there is one
     trending: [],
     topics: [],
     message: null,

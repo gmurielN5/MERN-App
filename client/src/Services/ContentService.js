@@ -12,6 +12,7 @@ export const listNewsFeed = async (dispatch) => {
       type: 'GET_INITIAL_CONTENT_SUCCESS',
       payload: {
         articles: response.data.articles,
+        nextCursor: response.data.nextCursor,
         trending: response.data.trending,
         users: response.data.users,
         topics: response.data.topics,
@@ -36,6 +37,7 @@ export const listFollowing = async (userId, dispatch) => {
       type: 'GET_CONTENT_SUCCESS',
       payload: {
         articles: response.data.articles,
+        nextCursor: response.data.nextCursor,
       },
     });
   } catch {
@@ -43,6 +45,21 @@ export const listFollowing = async (userId, dispatch) => {
       type: 'ERROR',
     });
   }
+};
+
+// The pages after the first. They return { articles, nextCursor }
+export const getMoreArticles = async (cursor) => {
+  const response = await userAxios.get(
+    `${apiURL}/dashboard/articles?cursor=${cursor}`
+  );
+  return response.data;
+};
+
+export const getMoreFollowing = async (userId, cursor) => {
+  const response = await userAxios.get(
+    `${apiURL}/dashboard/following/${userId}?cursor=${cursor}`
+  );
+  return response.data;
 };
 
 // GET : '/dashboard/search' published articles matching a text

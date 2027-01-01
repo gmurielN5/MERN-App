@@ -7,6 +7,7 @@
 
 // GET_INITIAL_CONTENT_SUCCESS
 // GET_CONTENT_SUCCESS
+// GET_MORE_CONTENT_SUCCESS
 // ADD_CONTENT_SUCCESS
 // EDIT_CONTENT_SUCCESS
 // DELETE_CONTENT_SUCCESS,
@@ -96,6 +97,7 @@ export const dataFetchReducer = (state, action) => {
       return {
         ...state,
         articles: action.payload.articles,
+        nextCursor: action.payload.nextCursor ?? null,
         trending: action.payload.trending ?? [],
         users: action.payload.users,
         topics: action.payload.topics,
@@ -105,7 +107,16 @@ export const dataFetchReducer = (state, action) => {
       return {
         ...state,
         articles: action.payload.articles,
+        nextCursor: action.payload.nextCursor ?? null,
         Loading: false,
+      };
+    case 'GET_MORE_CONTENT_SUCCESS':
+      // The list was loaded again while waiting for its next page
+      if (action.payload.cursor !== state.nextCursor) return state;
+      return {
+        ...state,
+        articles: [...state.articles, ...action.payload.articles],
+        nextCursor: action.payload.nextCursor,
       };
     case 'ADD_CONTENT_SUCCESS':
       return {

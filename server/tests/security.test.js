@@ -53,8 +53,13 @@ describe("private user data", () => {
 
     expect(res.body.articles).toHaveLength(1)
     expect(res.body.articles[0].author.username).toBe("alice")
-    expect(res.body.users).toHaveLength(2)
-    for (const user of [res.body.articles[0].author, ...res.body.users]) {
+    // Bob has not published anything, so is not suggested
+    expect(res.body.users.map((user) => user.username)).toEqual(["alice"])
+    for (const user of [
+      res.body.articles[0].author,
+      res.body.trending[0].author,
+      ...res.body.users,
+    ]) {
       expect(user).not.toHaveProperty("password")
       expect(user).not.toHaveProperty("email")
       expect(user).not.toHaveProperty("isAdmin")

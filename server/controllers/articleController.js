@@ -3,8 +3,10 @@ const Article = require("../models/article")
 const User = require("../models/user")
 const Topic = require("../models/topic")
 const { bodyFields } = require("../utils/articleBody")
+const { findPage } = require("../utils/articlePage")
 
 const MAX_TOPICS = 3
+const MAX_SUGGESTED_WRITERS = 5
 
 const isAuthor = (article, user) =>
   Boolean(user) && article.author.equals(user._id)
@@ -106,25 +108,46 @@ const findTrending = async () => {
   })
 }
 
+// A few people to follow: writers with a published article, most followed first
+const findSuggestedWriters = async () => {
+  const writers = await Article.distinct("author", { status: "Published" })
+  const fields = User.PUBLIC_FIELDS.split(" ").map((field) => [field, 1])
+  return User.aggregate([
+    { $match: { _id: { $in: writers } } },
+    { $addFields: { count: { $size: { $ifNull: ["$followers", []] } } } },
+    { $sort: { count: -1, _id: 1 } },
+    { $limit: MAX_SUGGESTED_WRITERS },
+    { $project: Object.fromEntries(fields) },
+  ])
+}
+
 exports.listNewsFeed = async (req, res, next) => {
   try {
-    const articles = await Article.find({ status: "Published" })
-      .sort({ publishedDate: -1 })
-      .limit(6)
-      .populate("author", User.PUBLIC_FIELDS)
-      .exec()
-    const trending = await findTrending()
-    //aggregate thought User to get only user who published and sort most liked limit to 8
-    const users = await User.find().select(User.PUBLIC_FIELDS)
-
-    //aggregate thought Topic to get only topics with most articles
-    const topics = await Topic.find()
+    const [page, trending, users, topics] = await Promise.all([
+      findPage({}),
+      findTrending(),
+      findSuggestedWriters(),
+      //aggregate thought Topic to get only topics with most articles
+      Topic.find(),
+    ])
 
     return res.status(200).json({
-      articles,
+      ...page,
       trending,
       topics,
       users,
+      message: { msgBody: "articles succesfully fetched", msgError: false },
+    })
+  } catch (error) {
+    return next(error)
+  }
+}
+
+// The next pages of the news feed
+exports.listArticles = async (req, res, next) => {
+  try {
+    return res.status(200).json({
+      ...(await findPage({}, req.query.cursor)),
       message: { msgBody: "articles succesfully fetched", msgError: false },
     })
   } catch (error) {
@@ -174,16 +197,13 @@ exports.search = async (req, res, next) => {
 
 exports.listFollowing = async (req, res, next) => {
   try {
-    const articles = await Article.find({
-      author: { $in: req.profile.following },
-      status: "Published",
-    })
-      .sort({ publishedDate: -1 })
-      .populate("author", User.PUBLIC_FIELDS)
-      .exec()
+    const page = await findPage(
+      { author: { $in: req.profile.following } },
+      req.query.cursor
+    )
 
     return res.status(200).json({
-      articles,
+      ...page,
       message: {
         msgBody: "articles by user you follow succesfully fetched",
         msgError: false,

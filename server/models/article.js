@@ -22,4 +22,9 @@ const articleSchema = new Schema({
   topic: [{ type: Schema.Types.ObjectId, ref: "Topic" }],
 })
 
+// The lists of articles: everyone's, by writer and by topic
+articleSchema.index({ status: 1, publishedDate: -1, _id: -1 })
+articleSchema.index({ author: 1, status: 1, publishedDate: -1, _id: -1 })
+articleSchema.index({ topic: 1, status: 1, publishedDate: -1 })
+
 module.exports = mongoose.model("Article", articleSchema)

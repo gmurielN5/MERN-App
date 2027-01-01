@@ -2,8 +2,9 @@ import React, { useContext, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { Container, Col, Row, Button } from 'reactstrap';
 import { AuthContext } from '../Context/AuthContext';
-import { listNewsFeed } from '../Services/ContentService';
+import { getMoreArticles, listNewsFeed } from '../Services/ContentService';
 
+import { ShowMore } from '../Components/Article/Feeds/ShowMore';
 import { HeroAnimation } from '../Components/Animation/HeroAnimation';
 import { SuggestedPosts } from '../Components/Article/SuggestedPosts/SuggestedPost';
 import { ListTopics } from '../Components/Topics/ListTopics/ListTopics';
@@ -87,6 +88,7 @@ const PublicHomePage = () => {
                 articles={latest}
                 thumbnail={false}
               />
+              <ShowMore loadPage={getMoreArticles} />
             </Col>
 
             <Col md={4}>

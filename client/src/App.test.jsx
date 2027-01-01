@@ -863,6 +863,75 @@ describe('likes, follows and missing articles', () => {
   });
 });
 
+describe('showing more stories', () => {
+  const second = { ...post, _id: 'second-id', title: 'Second page' };
+  const firstPage = () =>
+    ok({ articles: [post], nextCursor: 'c1', users: [], topics: [] });
+  const more = () => screen.findByRole('button', { name: 'Show more' });
+
+  test.each([
+    ['/home', false],
+    ['/dashboard', true],
+  ])('%s adds the next page, until the last one', async (path, loggedIn) => {
+    if (loggedIn) localStorage.setItem('token', 'valid');
+    api['GET /public'] = firstPage;
+    api['GET /dashboard/articles?cursor=c1'] = () =>
+      ok({ articles: [second], nextCursor: null });
+    openApp(path);
+    await userEvent.click(await more());
+    expect(await screen.findByText('Second page')).toBeInTheDocument();
+    expect(screen.getByText('Hello world')).toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: 'Show more' })
+    ).not.toBeInTheDocument();
+  });
+
+  test('the Following tab continues its own list', async () => {
+    localStorage.setItem('token', 'valid');
+    api['GET /dashboard/following/alice-id'] = firstPage;
+    api['GET /dashboard/following/alice-id?cursor=c1'] = () =>
+      ok({ articles: [second], nextCursor: null });
+    openApp('/dashboard');
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'Following' })
+    );
+    await userEvent.click(await more());
+    expect(await screen.findByText('Second page')).toBeInTheDocument();
+  });
+
+  test('a page that arrives after changing tab is ignored', async () => {
+    localStorage.setItem('token', 'valid');
+    let finish;
+    api['GET /public'] = firstPage;
+    api['GET /dashboard/articles?cursor=c1'] = () =>
+      new Promise((resolve) => {
+        finish = () =>
+          resolve({ data: { articles: [second], nextCursor: null } });
+      });
+    // Even when both lists end with the same story
+    api['GET /dashboard/following/alice-id'] = firstPage;
+    openApp('/dashboard');
+    await userEvent.click(await more());
+    await userEvent.click(screen.getByRole('button', { name: 'Following' }));
+    await more();
+    await act(async () => finish());
+    expect(screen.queryByText('Second page')).not.toBeInTheDocument();
+  });
+
+  test('can be tried again after an error', async () => {
+    api['GET /public'] = firstPage;
+    openApp('/home');
+    await userEvent.click(await more());
+    expect(
+      await screen.findByText('The stories could not be loaded. Try again.')
+    ).toBeInTheDocument();
+    api['GET /dashboard/articles?cursor=c1'] = () =>
+      ok({ articles: [second], nextCursor: null });
+    await userEvent.click(await more());
+    expect(await screen.findByText('Second page')).toBeInTheDocument();
+  });
+});
+
 describe('design and accessibility', () => {
   test('trending articles are not repeated in the list below', async () => {
     const other = { ...post, _id: 'other-id', title: 'Another story' };
