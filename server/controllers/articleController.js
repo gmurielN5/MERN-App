@@ -130,6 +130,7 @@ exports.listFollowing = async (req, res, next) => {
       status: "Published",
     })
       .sort({ publishedDate: -1 })
+      .populate("author", User.PUBLIC_FIELDS)
       .exec()
 
     return res.status(200).json({

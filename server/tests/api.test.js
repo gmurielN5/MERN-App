@@ -54,6 +54,33 @@ describe("signup", () => {
   })
 })
 
+describe("following feed", () => {
+  test("includes each author's name and photo, but nothing private", async () => {
+    const alice = await createAccount("alice")
+    const bob = await createAccount("bob")
+    await User.findByIdAndUpdate(alice.id, { avatar: "/alice.jpg" })
+    await Article.create({
+      title: "Hello",
+      status: "Published",
+      author: alice.id,
+    })
+    await request(app)
+      .put("/user/user/follow")
+      .set("Authorization", bob.auth)
+      .send({ followId: alice.id })
+      .expect(201)
+
+    const res = await request(app)
+      .get(`/dashboard/following/${bob.id}`)
+      .set("Authorization", bob.auth)
+      .expect(200)
+    const { author } = res.body.articles[0]
+    expect(author).toMatchObject({ username: "alice", avatar: "/alice.jpg" })
+    expect(author).not.toHaveProperty("email")
+    expect(author).not.toHaveProperty("password")
+  })
+})
+
 describe("topics", () => {
   test("anyone can list topics", async () => {
     await Topic.create({ name: "News" })
