@@ -177,6 +177,39 @@ describe("topics", () => {
   })
 })
 
+test("the feed has the newest articles and the most liked ones", async () => {
+  const alice = await createAccount("alice")
+  const bob = await createAccount("bob")
+  const create = (title, day, fields) =>
+    Article.create({
+      title,
+      author: alice.id,
+      status: "Published",
+      publishedDate: new Date(2026, 0, day),
+      ...fields,
+    })
+  await create("Two likes", 1, { likes: [alice.id, bob.id] })
+  await create("One like", 2, { likes: [bob.id] })
+  await create("Older", 3)
+  await create("Newer", 4)
+  await create("Draft", 5, { status: "Draft", likes: [alice.id, bob.id] })
+
+  const { body } = await request(app).get("/dashboard").expect(200)
+  expect(body.articles.map(({ title }) => title)).toEqual([
+    "Newer",
+    "Older",
+    "One like",
+    "Two likes",
+  ])
+  expect(body.trending.map(({ title }) => title)).toEqual([
+    "Two likes",
+    "One like",
+    "Newer",
+  ])
+  expect(body.trending[0].author.username).toBe("alice")
+  expect(body.trending[0].author).not.toHaveProperty("email")
+})
+
 describe("search", () => {
   const search = (q) => request(app).get("/dashboard/search").query({ q })
   const titles = (res) => res.body.articles.map((article) => article.title)

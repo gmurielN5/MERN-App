@@ -4,16 +4,14 @@ import { HandThumbsUp } from "react-bootstrap-icons"
 
 export const LikeButton = ({ like, onClick }) => {
   return (
-    <>
-      {like ? (
-        <Button color="link" className="border border-0 p-0" onClick={onClick}>
-          <HandThumbsUp size={28} color="black" />
-        </Button>
-      ) : (
-        <Button color="link" className="border border-0 p-0" onClick={onClick}>
-          <HandThumbsUp size={28} color="grey" />
-        </Button>
-      )}
-    </>
+    <Button
+      color="link"
+      className="border border-0 p-0"
+      aria-label="Like"
+      aria-pressed={like}
+      onClick={onClick}
+    >
+      <HandThumbsUp size={28} color={like ? "black" : "grey"} />
+    </Button>
   )
 }

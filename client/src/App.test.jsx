@@ -835,15 +835,80 @@ describe('likes, follows and missing articles', () => {
     expect(screen.queryByText('alice')).not.toBeInTheDocument();
   });
 
-  test('a missing article shows a message instead of loading forever', async () => {
-    api['GET /dashboard/post-id'] = () => fail(404, 'Article not found');
+  test.each(['/post-id', '/some/unknown/page'])(
+    '%s shows the "not found" page when there is nothing there',
+    async (path) => {
+      api['GET /dashboard/post-id'] = () => fail(404, 'Article not found');
+      openApp(path);
+      expect(
+        await screen.findByRole('heading', { name: 'Page not found' })
+      ).toBeInTheDocument();
+      await waitFor(() =>
+        expect(document.title).toBe('Page not found – Voice')
+      );
+      expect(screen.queryByText('Loading')).not.toBeInTheDocument();
+      expect(
+        screen.getByRole('link', { name: 'Back to the homepage' })
+      ).toHaveAttribute('href', '/');
+    }
+  );
+
+  test('an article that could not be loaded shows a message', async () => {
+    api['GET /dashboard/post-id'] = () =>
+      Promise.reject(new Error('Network Error'));
     openApp('/post-id');
     expect(
-      await screen.findByText('Article not found')
+      await screen.findByText('Something went wrong. Please try again.')
     ).toBeInTheDocument();
+  });
+});
+
+describe('design and accessibility', () => {
+  test('trending articles are not repeated in the list below', async () => {
+    const other = { ...post, _id: 'other-id', title: 'Another story' };
+    api['GET /public'] = () =>
+      ok({ articles: [other, post], trending: [post], users: [], topics: [] });
+    openApp('/home');
+    expect(await screen.findAllByText('Another story')).toHaveLength(1);
+    expect(screen.getAllByText('Hello world')).toHaveLength(1);
+  });
+
+  test('form fields can be found by their label', async () => {
+    const { unmount } = openApp('/login');
+    for (const label of ['Your email', 'Password']) {
+      expect(await screen.findByLabelText(label)).toBeRequired();
+    }
+    unmount();
+    openApp('/signup');
+    for (const label of [
+      'Your email',
+      'Your username',
+      'Password',
+      'Confirm Password',
+    ]) {
+      expect(await screen.findByLabelText(label)).toBeRequired();
+    }
+  });
+
+  test('the Like button says what it does and whether it is on', async () => {
+    localStorage.setItem('token', 'valid');
+    api['PUT /dashboard/article/like'] = () =>
+      ok({ article: { ...post, likes: [alice._id] }, userId: alice._id });
+    openApp('/post-id');
+    const button = await screen.findByRole('button', { name: 'Like' });
+    expect(button).toHaveAttribute('aria-pressed', 'false');
+    await userEvent.click(button);
+    expect(button).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  test('the browser tab is named after the page', async () => {
+    openApp('/post-id');
+    await screen.findByText('Hello world');
     await waitFor(() =>
-      expect(screen.queryByText('Loading')).not.toBeInTheDocument()
+      expect(document.title).toBe('Hello world – Voice')
     );
+    await userEvent.click(screen.getByRole('link', { name: 'Sign in' }));
+    await waitFor(() => expect(document.title).toBe('Sign in – Voice'));
   });
 });
 

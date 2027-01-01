@@ -6,10 +6,12 @@ import {
   useSearchParams,
 } from 'react-router-dom';
 import ArticleForm from '../Components/Article/Form/LazyArticleForm';
+import { usePageTitle } from '../Components/Utils/usePageTitle';
 
 // Once the new article is saved, its id is added to the address: reloading the
 // page then opens the draft instead of an empty form.
 export const NewArticle = () => {
+  usePageTitle('Write a story');
   const { key, state } = useLocation();
   const [searchParams] = useSearchParams();
   const [draftToOpen] = useState(searchParams.get('draft'));

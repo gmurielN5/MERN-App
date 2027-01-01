@@ -15,8 +15,10 @@ import { getImageProblem, removeToken } from '../util';
 import Editable from '../Components/Utils/FormGrid/Editable';
 import ImageUpload from '../Components/Utils/ImageUpload/Upload';
 import ConfirmButton from '../Components/Utils/ConfirmButton/ConfirmButton';
+import { usePageTitle } from '../Components/Utils/usePageTitle';
 
 const Settings = () => {
+  usePageTitle('Settings');
   const { store, dispatch, setIsAuthenticated } =
     useContext(AuthContext);
   const { user } = store;
@@ -91,6 +93,7 @@ const Settings = () => {
                   ref={inputRef}
                   type="text"
                   name="username"
+                  aria-label="Username"
                   className="formtext p-0"
                   placeholder={
                     !update.username
@@ -119,6 +122,7 @@ const Settings = () => {
                   maxLength={160}
                   ref={inputRef}
                   name="about"
+                  aria-label="Bio"
                   className="formtext p-0"
                   value={update.about}
                   placeholder={
@@ -180,7 +184,7 @@ const Settings = () => {
           </Form>
         </Row>
       </Container>
-      <Container sm className="medium p-4">
+      <Container className="medium p-4">
         <Row className="py-4">
           <h3 className="text-center">Account</h3>
         </Row>

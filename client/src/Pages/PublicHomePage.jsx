@@ -18,6 +18,11 @@ const PublicHomePage = () => {
     listNewsFeed(dispatch);
   }, [dispatch]);
 
+  // Don't show the same article twice on the page
+  const latest = store.articles.filter(
+    ({ _id }) => !store.trending.some((article) => article._id === _id)
+  );
+
   return (
     <Container fluid className="p-0">
       <Container fluid className="border-bottom border-dark">
@@ -42,9 +47,11 @@ const PublicHomePage = () => {
               </p>
             </Row>
             <Row className="pt-2 pb-5">
-              <Link to="/signup">
-                <Button color="dark">Start writing</Button>
-              </Link>
+              <Col>
+                <Button tag={Link} to="/signup" color="dark">
+                  Start writing
+                </Button>
+              </Col>
             </Row>
           </Col>
           <Col
@@ -65,7 +72,7 @@ const PublicHomePage = () => {
 
           <Row lg="3" sm="2" xs="1" className="mt-4">
             <SuggestedPosts
-              articles={store.articles}
+              articles={store.trending}
               thumbnail
               index
             />
@@ -77,7 +84,7 @@ const PublicHomePage = () => {
           <Row className="mt-4">
             <Col md={8} className="pe-md-4">
               <SuggestedPosts
-                articles={store.articles}
+                articles={latest}
                 thumbnail={false}
               />
             </Col>

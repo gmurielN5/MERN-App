@@ -18,14 +18,14 @@ const UnauthenticatedNavbar = () => {
         <h1 className="text-dark">voice</h1>
       </Link>
 
-      <Nav>
-        <NavItem className="d-none d-sm-block m-2">
+      <Nav className="align-items-center">
+        <NavItem className="m-2">
           <Link to="/login">Sign in</Link>
         </NavItem>
         <NavItem>
-          <Link to="/signup">
-            <Button color="dark">Get started</Button>
-          </Link>
+          <Button tag={Link} to="/signup" color="dark">
+            Get started
+          </Button>
         </NavItem>
       </Nav>
     </Navbar>

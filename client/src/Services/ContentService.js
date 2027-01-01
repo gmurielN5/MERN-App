@@ -12,6 +12,7 @@ export const listNewsFeed = async (dispatch) => {
       type: 'GET_INITIAL_CONTENT_SUCCESS',
       payload: {
         articles: response.data.articles,
+        trending: response.data.trending,
         users: response.data.users,
         topics: response.data.topics,
       },

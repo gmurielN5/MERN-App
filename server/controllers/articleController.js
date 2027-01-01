@@ -91,14 +91,29 @@ exports.create = async (req, res, next) => {
   }
 }
 
+// The published articles with the most likes, newest first when equal
+const findTrending = async () => {
+  const articles = await Article.aggregate([
+    { $match: { status: "Published" } },
+    { $addFields: { likeCount: { $size: { $ifNull: ["$likes", []] } } } },
+    { $sort: { likeCount: -1, publishedDate: -1 } },
+    { $limit: 3 },
+    { $unset: "likeCount" },
+  ])
+  return User.populate(articles, {
+    path: "author",
+    select: User.PUBLIC_FIELDS,
+  })
+}
+
 exports.listNewsFeed = async (req, res, next) => {
   try {
-    // retrieve most popular and addField
     const articles = await Article.find({ status: "Published" })
       .sort({ publishedDate: -1 })
       .limit(6)
       .populate("author", User.PUBLIC_FIELDS)
       .exec()
+    const trending = await findTrending()
     //aggregate thought User to get only user who published and sort most liked limit to 8
     const users = await User.find().select(User.PUBLIC_FIELDS)
 
@@ -107,6 +122,7 @@ exports.listNewsFeed = async (req, res, next) => {
 
     return res.status(200).json({
       articles,
+      trending,
       topics,
       users,
       message: { msgBody: "articles succesfully fetched", msgError: false },

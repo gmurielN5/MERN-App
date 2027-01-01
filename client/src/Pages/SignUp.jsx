@@ -14,8 +14,10 @@ import { AuthContext } from '../Context/AuthContext';
 import { Register } from '../Services/AuthService';
 
 import Message from '../Components/Message/Message';
+import { usePageTitle } from '../Components/Utils/usePageTitle';
 
 const RegisterForm = () => {
+  usePageTitle('Sign up');
   const { isAuthenticated } = useContext(AuthContext);
   const [user, setUser] = useState({
     email: '',
@@ -73,10 +75,13 @@ const RegisterForm = () => {
       <Container className="pt-4">
         <Form onSubmit={onSubmit} className="px-5">
           <FormGroup className="py-2">
-            <Label for="Email">Your email</Label>
+            <Label for="email">Your email</Label>
             <Input
               type="email"
               name="email"
+              id="email"
+              autoComplete="email"
+              required
               className="p-0"
               value={user.email}
               onChange={onChange}
@@ -84,10 +89,13 @@ const RegisterForm = () => {
             />
           </FormGroup>
           <FormGroup className="py-2">
-            <Label for="Username">Your username</Label>
+            <Label for="username">Your username</Label>
             <Input
               type="text"
               name="username"
+              id="username"
+              autoComplete="username"
+              required
               className="p-0"
               value={user.username}
               onChange={onChange}
@@ -96,10 +104,13 @@ const RegisterForm = () => {
           </FormGroup>
 
           <FormGroup className="py-2">
-            <Label for="Password">Password</Label>
+            <Label for="password">Password</Label>
             <Input
               type="password"
               name="password"
+              id="password"
+              autoComplete="new-password"
+              required
               className="p-0"
               value={user.password}
               onChange={onChange}
@@ -107,10 +118,13 @@ const RegisterForm = () => {
             />
           </FormGroup>
           <FormGroup className="py-2">
-            <Label for="Password">Confirm Password</Label>
+            <Label for="passwordConfirmation">Confirm Password</Label>
             <Input
               type="password"
               name="passwordConfirmation"
+              id="passwordConfirmation"
+              autoComplete="new-password"
+              required
               className="p-0"
               value={user.passwordConfirmation}
               onChange={onChange}

@@ -96,6 +96,7 @@ export const dataFetchReducer = (state, action) => {
       return {
         ...state,
         articles: action.payload.articles,
+        trending: action.payload.trending ?? [],
         users: action.payload.users,
         topics: action.payload.topics,
         Loading: false,

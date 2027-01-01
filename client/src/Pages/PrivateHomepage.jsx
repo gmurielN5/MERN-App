@@ -9,8 +9,10 @@ import { SuggestedUsers } from '../Components/User/SuggestedUser/SuggestedUsers'
 import { ListTopics } from '../Components/Topics/ListTopics/ListTopics';
 
 import { SearchBar } from '../Components/Search/Search';
+import { usePageTitle } from '../Components/Utils/usePageTitle';
 
 const PrivateHomepage = () => {
+  usePageTitle('Home');
   const { store, dispatch } = useContext(AuthContext);
   const [feed, setFeed] = useState('newsfeeds');
   const userId = store.user._id;

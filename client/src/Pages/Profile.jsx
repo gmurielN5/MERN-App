@@ -7,6 +7,7 @@ import { AuthContext } from '../Context/AuthContext';
 import FilterButton from '../Components/Article/FilterSelector/FilterButton';
 
 import CardPost from '../Components/Article/Card/Card';
+import { usePageTitle } from '../Components/Utils/usePageTitle';
 
 const FILTER_MAP = {
   drafts: (article) => article.status === 'Draft',
@@ -16,6 +17,7 @@ const FILTER_MAP = {
 const FILTER_NAMES = Object.keys(FILTER_MAP);
 
 const Profile = () => {
+  usePageTitle('Your stories');
   const { store, dispatch } = useContext(AuthContext);
   const { user } = store;
 

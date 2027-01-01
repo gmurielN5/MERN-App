@@ -24,6 +24,7 @@ export const AuthContextProvider = ({ children }) => {
     user: null,
     users: [],
     articles: [],
+    trending: [],
     topics: [],
     message: null,
   };

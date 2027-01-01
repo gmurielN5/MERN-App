@@ -8,10 +8,12 @@ import { SearchBar } from '../Components/Search/Search';
 import { SuggestedPosts } from '../Components/Article/SuggestedPosts/SuggestedPost';
 import { searchArticles } from '../Services/ContentService';
 import { useRequest } from '../Services/useRequest';
+import { usePageTitle } from '../Components/Utils/usePageTitle';
 
 const SearchResults = () => {
   const [searchParams] = useSearchParams();
   const query = (searchParams.get('q') || '').trim();
+  usePageTitle(query ? `Results for “${query}”` : 'Search');
   const {
     data: articles,
     loading,
