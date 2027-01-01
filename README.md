@@ -1,6 +1,6 @@
 # Voice
 
-A blogging platform inspired by Medium, built with MongoDB, Express, React and Node.js. A home for stories about art, design, music, film, food and photography: write them, save them as drafts or publish them, follow other writers and like their posts.
+A blogging platform inspired by Medium, built with MongoDB, Express, React and Node.js. A home for stories about art, travel, design, music, film, food and photography: write them, save them as drafts or publish them, follow other writers and like their posts.
 
 ![Voice home page for a logged-in user](docs/screenshots/dashboard.png)
 
@@ -17,6 +17,7 @@ A blogging platform inspired by Medium, built with MongoDB, Express, React and N
 - **Autosave:** drafts are saved as you write, and changes to published articles wait until you publish them
 - **Editor:** write the way it will be read, with headings, lists, quotes, links, images, YouTube videos and code blocks
 - **Social:** follow writers, like articles, and filter your feed to the people you follow
+- **Home page:** the most liked stories first, then the newest, a page at a time
 - **Topics:** choose up to three for an article, and browse the articles about each one
 - **Search:** find published articles by title, text or author
 - **Responsive layout** for desktop and mobile
@@ -30,6 +31,7 @@ A blogging platform inspired by Medium, built with MongoDB, Express, React and N
 | **Editor** | Tiptap, with the HTML cleaned on the server by sanitize-html |
 | **Storage** | MongoDB for data, Cloudinary for images |
 | **Tests** | Vitest, with Supertest and an in-memory MongoDB for the API and React Testing Library for the client |
+| **Checks** | ESLint and GitHub Actions, on every push |
 
 ## Getting started
 
@@ -84,12 +86,13 @@ client/src
 └── Services/      API calls
 
 server
-├── Middleware/    JWT authentication, validation, image upload
+├── Middleware/    JWT authentication, validation, login limit, image upload, errors
 ├── controllers/   Request handling
 ├── models/        Mongoose schemas
 ├── routes/        Express routes
 ├── seed/          Sample articles
-└── tests/         API tests
+├── tests/         API tests
+└── utils/         Pagination and HTML cleaning
 ```
 
 ## License
