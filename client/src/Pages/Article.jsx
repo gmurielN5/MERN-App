@@ -44,7 +44,7 @@ const Article = () => {
     fetchData();
   }, [articleId]);
 
-  const isOwn = Boolean(user && article && user._id === article.author);
+  const isOwn = Boolean(user && author && user._id === author._id);
   // A draft has no readers yet, so it opens straight in the editor
   const isEditing = isOwn && (editing || article.status === 'Draft');
 

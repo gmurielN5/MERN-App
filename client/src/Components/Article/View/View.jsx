@@ -6,6 +6,7 @@ import { addLike, unLike } from "../../../Services/ContentService"
 import { User } from "../../User/UserCard/User"
 import { LikeButton } from "../Like/LikeButton"
 import RichText from "../RichText/RichText"
+import { ListTopics } from "../../Topics/ListTopics/ListTopics"
 import moment from "moment"
 
 const ViewTemplate = ({ author, article, setArticle, onEdit }) => {
@@ -70,6 +71,7 @@ const ViewTemplate = ({ author, article, setArticle, onEdit }) => {
       ) : (
         <RichText html={article.body} />
       )}
+      <ListTopics topics={article.topic ?? []} />
       <Col className="d-flex justify-content-end px-0 pb-4">
         <p className="text-muted">{article.likes.length} </p>
         <LikeButton like={like} onClick={clickLikes} />

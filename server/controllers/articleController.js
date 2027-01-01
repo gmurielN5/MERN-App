@@ -1,7 +1,10 @@
+const mongoose = require("mongoose")
 const Article = require("../models/article")
 const User = require("../models/user")
 const Topic = require("../models/topic")
 const { bodyFields } = require("../utils/articleBody")
+
+const MAX_TOPICS = 3
 
 const isAuthor = (article, user) =>
   Boolean(user) && article.author.equals(user._id)
@@ -22,9 +25,29 @@ const notFound = (res) =>
     .status(404)
     .json({ message: { msgBody: "Article not found", msgError: true } })
 
+// Checks the topics sent with an article: one id, several, or "" for none.
+// Returns undefined when they were not sent, and null when they are not valid.
+const readTopics = async (input) => {
+  if (input === undefined) return undefined
+  const ids = [...new Set([input].flat().filter(Boolean))]
+  if (ids.length > MAX_TOPICS || !ids.every(mongoose.isObjectIdOrHexString)) {
+    return null
+  }
+  const found = await Topic.countDocuments({ _id: { $in: ids } })
+  return found === ids.length ? ids : null
+}
+
+const invalidTopics = (res) =>
+  res.status(400).json({
+    message: {
+      msgBody: `Choose up to ${MAX_TOPICS} topics from the list`,
+      msgError: true,
+    },
+  })
+
 exports.articleByID = async (req, res, next, id) => {
   try {
-    const article = await Article.findById(id)
+    const article = await Article.findById(id).populate("topic")
     if (!article) return notFound(res)
 
     req.article = article
@@ -38,25 +61,25 @@ exports.create = async (req, res, next) => {
   if (!req.profile._id.equals(req.user._id)) return forbidden(res)
 
   const { title, subtitle, body, status, topic } = req.body
-  const newArticle = new Article({
-    title,
-    subtitle,
-    status,
-    topic,
-    ...bodyFields(body),
-  })
-  let imgPath = null
-  if (req.file) {
-    imgPath = req.file.path
-  }
-  newArticle.img = imgPath
-  newArticle.author = req.user._id
 
   try {
+    const topics = await readTopics(topic)
+    if (topics === null) return invalidTopics(res)
+
+    const newArticle = new Article({
+      title,
+      subtitle,
+      status,
+      topic: topics,
+      ...bodyFields(body),
+      img: req.file ? req.file.path : null,
+      author: req.user._id,
+    })
     await User.findByIdAndUpdate(req.user._id, {
       $push: { articles: newArticle },
     })
     const article = await newArticle.save()
+    await article.populate("topic")
     return res.status(201).json({
       article,
       message: { msgBody: "article succesfully created", msgError: false },
@@ -200,12 +223,16 @@ exports.update_article = async (req, res, next) => {
 
   const id = req.article._id
   try {
+    const topics = await readTopics(req.body.topic)
+    if (topics === null) return invalidTopics(res)
+
     // Fields that were not sent are undefined, and keep their current value
     const updatedArticle = {
       title: req.body.title,
       subtitle: req.body.subtitle,
       status: req.body.status || undefined,
       img: req.file?.path,
+      topic: topics,
       ...bodyFields(req.body.body),
     }
     // The date readers see is when the article went live, not when the draft
@@ -221,7 +248,7 @@ exports.update_article = async (req, res, next) => {
       id,
       { $set: updatedArticle },
       { returnDocument: "after" }
-    )
+    ).populate("topic")
     return res.status(201).json({
       article,
       message: { msgBody: "article succesfully updated", msgError: false },
@@ -275,6 +302,7 @@ exports.like = async (req, res, next) => {
       { returnDocument: "after" }
     )
       .populate("author", User.PUBLIC_FIELDS)
+      .populate("topic")
       .exec()
     if (!article) return notFound(res)
 
@@ -296,6 +324,7 @@ exports.unlike = async (req, res, next) => {
       { returnDocument: "after" }
     )
       .populate("author", User.PUBLIC_FIELDS)
+      .populate("topic")
       .exec()
     if (!article) return notFound(res)
 

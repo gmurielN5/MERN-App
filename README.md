@@ -15,7 +15,7 @@ A blogging platform inspired by Medium, built with MongoDB, Express, React and N
 - **Autosave:** drafts are saved as you write, and changes to published articles wait until you publish them
 - **Editor:** write the way it will be read, with headings, lists, quotes, links, images, YouTube videos and code blocks
 - **Social:** follow writers, like articles, and filter your feed to the people you follow
-- **Topics:** browse the articles about a topic
+- **Topics:** choose up to three for an article, and browse the articles about each one
 - **Search:** find published articles by title, text or author
 - **Responsive layout** for desktop and mobile
 

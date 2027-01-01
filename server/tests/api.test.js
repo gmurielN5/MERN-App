@@ -114,6 +114,45 @@ describe("topics", () => {
     expect(articles[0].author).not.toHaveProperty("password")
   })
 
+  test("writers choose, change and remove the topics of an article", async () => {
+    const alice = await createAccount("alice")
+    const topics = await Topic.create(
+      ["Art", "Film", "Food", "Music"].map((name) => ({ name }))
+    )
+    const [art, film, food, music] = topics.map((topic) => topic.id)
+    const names = (res) => res.body.article.topic.map((topic) => topic.name)
+    // Sent as a form, like the client does
+    const send = (req, ids) =>
+      ids.reduce(
+        (form, id) => form.field("topic", id),
+        req.set("Authorization", alice.auth).field("title", "Post")
+      )
+
+    const created = await send(
+      request(app).post(`/dashboard/${alice.id}`),
+      [art, film]
+    ).expect(201)
+    expect(names(created)).toEqual(["Art", "Film"])
+    const url = `/dashboard/${created.body.article._id}`
+    const update = (ids) => send(request(app).put(url), ids)
+
+    expect(names(await update([food]).expect(201))).toEqual(["Food"])
+    // Not sent: unchanged
+    expect(names(await update([]).expect(201))).toEqual(["Food"])
+    await update([art, film, food, music]).expect(400)
+    await update(["a".repeat(24)]).expect(400)
+    await update(["nonsense"]).expect(400)
+    const read = await request(app).get(url).set("Authorization", alice.auth)
+    expect(names(read)).toEqual(["Food"])
+    expect(names(await update([""]).expect(201))).toEqual([])
+
+    await send(request(app).post(`/dashboard/${alice.id}`), ["nonsense"]).expect(
+      400
+    )
+    expect(await Article.countDocuments()).toBe(1)
+    expect((await User.findById(alice.id)).articles).toHaveLength(1)
+  })
+
   test("an unknown topic is not found", async () => {
     await request(app).get(`/dashboard/topic/${"a".repeat(24)}`).expect(404)
     await request(app).get("/dashboard/topic/nonsense").expect(404)

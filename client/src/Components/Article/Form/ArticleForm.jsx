@@ -10,10 +10,9 @@ import {
 } from '../../../Services/ContentService';
 import GrowingInput from '../../Editor/GrowingInput';
 import RichTextEditor from '../../Editor/RichTextEditor';
+import TopicPicker from '../../Topics/TopicPicker/TopicPicker';
 import { findChanges, forgetChanges, keepChanges } from './localChanges';
 import { useAutosave } from './useAutosave';
-
-//get topic list for article category
 
 const isBlank = (html) => !html || html === '<p></p>';
 
@@ -35,6 +34,9 @@ const ArticleForm = ({ article, onCreated, onSaved, onCancel }) => {
   );
   const [subtitle, setSubtitle] = useState(
     restored?.subtitle ?? article?.subtitle ?? ''
+  );
+  const [topics, setTopics] = useState(
+    restored?.topics ?? article?.topic?.map(({ _id }) => _id) ?? []
   );
   const [cover, setCover] = useState(null); // { file, preview }
   const [progress, setProgress] = useState(''); // what we are waiting for
@@ -73,6 +75,10 @@ const ArticleForm = ({ article, onCreated, onSaved, onCancel }) => {
     formdata.append('title', title);
     formdata.append('subtitle', subtitle);
     formdata.append('status', status);
+    // An empty value removes them all
+    (topics.length ? topics : ['']).forEach((id) =>
+      formdata.append('topic', id)
+    );
     if (body.current !== undefined) formdata.append('body', body.current);
     if (cover) formdata.append('img', cover.file);
     return formdata;
@@ -87,7 +93,7 @@ const ArticleForm = ({ article, onCreated, onSaved, onCancel }) => {
 
   const autosave = useAutosave(async () => {
     if (!isDraft) {
-      keepChanges(article, { title, subtitle, body: body.current });
+      keepChanges(article, { title, subtitle, topics, body: body.current });
       return;
     }
     const isEmpty =
@@ -209,6 +215,13 @@ const ArticleForm = ({ article, onCreated, onSaved, onCancel }) => {
             autosave.changed();
           }}
           className="subtitle"
+        />
+        <TopicPicker
+          selected={topics}
+          onChange={(ids) => {
+            setTopics(ids);
+            autosave.changed();
+          }}
         />
 
         {coverSrc ? (

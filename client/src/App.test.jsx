@@ -322,6 +322,20 @@ describe('reading your own article', () => {
     expect(screen.getByRole('button', { name: 'Update' })).toBeInTheDocument();
   });
 
+  test('can still be edited after liking it', async () => {
+    api['PUT /dashboard/article/like'] = () =>
+      ok({
+        userId: alice._id,
+        article: { ...own, author: alice, likes: [alice._id] },
+      });
+    openApp('/post-id');
+    await screen.findByRole('button', { name: 'Edit' });
+    const text = screen.getByText('First version').parentElement;
+    await userEvent.click([...text.querySelectorAll('button')].at(-1));
+    expect(await screen.findByText('1')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Edit' })).toBeInTheDocument();
+  });
+
   test('does not offer to follow yourself', async () => {
     openApp('/post-id');
     await screen.findByRole('button', { name: 'Edit' });
@@ -647,6 +661,39 @@ describe('topics', () => {
     ).toBeInTheDocument();
     expect(screen.getByText('Hello world')).toBeInTheDocument();
     expect(screen.getByText('bob')).toBeInTheDocument();
+  });
+
+  test('writers choose topics, and readers see them', async () => {
+    localStorage.setItem('token', 'valid');
+    const own = { ...post, author: alice._id, topic: [film] };
+    const others = ['Food', 'Music'].map((name) => ({ _id: name, name }));
+    const update = vi.fn(() =>
+      ok({ article: { ...own, topic: [film, art] }, message: null })
+    );
+    api['GET /dashboard/topic'] = () =>
+      ok({ topics: [art, film, ...others] });
+    api['GET /dashboard/post-id'] = () => ok({ article: own, user: alice });
+    api['PUT /dashboard/post-id'] = update;
+    openApp('/post-id');
+    expect(
+      await screen.findByRole('link', { name: 'Film' })
+    ).toHaveAttribute('href', '/topic/film-id');
+
+    await userEvent.click(screen.getByRole('button', { name: 'Edit' }));
+    const button = (name) => screen.findByRole('button', { name });
+    expect(await button('Film')).toHaveAttribute('aria-pressed', 'true');
+    await userEvent.click(await button('Art'));
+    await userEvent.click(await button('Food'));
+    expect(await button('Music')).toBeDisabled(); // three at most
+    await userEvent.click(await button('Food'));
+    expect(await button('Music')).toBeEnabled();
+
+    await userEvent.click(await button('Update'));
+    expect(await screen.findByRole('link', { name: 'Art' })).toBeInTheDocument();
+    expect(update.mock.calls[0][0].getAll('topic')).toEqual([
+      'film-id',
+      'art-id',
+    ]);
   });
 
   test('says when a topic has no articles, or does not exist', async () => {
