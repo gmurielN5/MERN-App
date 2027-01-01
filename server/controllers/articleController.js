@@ -214,23 +214,6 @@ exports.listFollowing = async (req, res, next) => {
   }
 }
 
-exports.listByUser = async (req, res, next) => {
-  try {
-    const articles = await Article.find({ author: req.profile._id })
-      .sort({
-        publishedDate: -1,
-      })
-      .exec()
-
-    return res.status(201).json({
-      articles,
-      message: { msgBody: "articles succesfully fetched", msgError: false },
-    })
-  } catch (error) {
-    return next(error)
-  }
-}
-
 exports.read_article = async (req, res, next) => {
   const article = req.article
   try {
@@ -246,7 +229,7 @@ exports.read_article = async (req, res, next) => {
       })
       .exec()
 
-    return res.status(201).json({
+    return res.status(200).json({
       user,
       article,
       message: { msgBody: "article succesfully fetched", msgError: false },
@@ -287,7 +270,7 @@ exports.update_article = async (req, res, next) => {
       { $set: updatedArticle },
       { returnDocument: "after" }
     ).populate("topic")
-    return res.status(201).json({
+    return res.status(200).json({
       article,
       message: { msgBody: "article succesfully updated", msgError: false },
     })
@@ -342,7 +325,7 @@ exports.like = async (req, res, next) => {
       .exec()
     if (!article) return notFound(res)
 
-    return res.status(201).json({
+    return res.status(200).json({
       userId: req.user.id,
       article,
       message: { msgBody: "article liked", msgError: false },
@@ -366,7 +349,7 @@ exports.unlike = async (req, res, next) => {
       .exec()
     if (!article) return notFound(res)
 
-    return res.status(201).json({
+    return res.status(200).json({
       userId: req.user.id,
       article,
       message: { msgBody: "article unliked", msgError: false },

@@ -68,7 +68,7 @@ describe("following feed", () => {
       .put("/user/user/follow")
       .set("Authorization", bob.auth)
       .send({ followId: alice.id })
-      .expect(201)
+      .expect(200)
 
     const res = await request(app)
       .get(`/dashboard/following/${bob.id}`)
@@ -136,15 +136,15 @@ describe("topics", () => {
     const url = `/dashboard/${created.body.article._id}`
     const update = (ids) => send(request(app).put(url), ids)
 
-    expect(names(await update([food]).expect(201))).toEqual(["Food"])
+    expect(names(await update([food]).expect(200))).toEqual(["Food"])
     // Not sent: unchanged
-    expect(names(await update([]).expect(201))).toEqual(["Food"])
+    expect(names(await update([]).expect(200))).toEqual(["Food"])
     await update([art, film, food, music]).expect(400)
     await update(["a".repeat(24)]).expect(400)
     await update(["nonsense"]).expect(400)
     const read = await request(app).get(url).set("Authorization", alice.auth)
     expect(names(read)).toEqual(["Food"])
-    expect(names(await update([""]).expect(201))).toEqual([])
+    expect(names(await update([""]).expect(200))).toEqual([])
 
     await send(request(app).post(`/dashboard/${alice.id}`), ["nonsense"]).expect(
       400
