@@ -3,7 +3,7 @@ import { getErrorMessage, getToken, removeToken } from '../util';
 
 export const userAxios = axios.create();
 
-const apiURL = process.env.REACT_APP_API_URL;
+const apiURL = import.meta.env.VITE_API_URL;
 
 // interceptor to attach token on request
 userAxios.interceptors.request.use(

@@ -1,7 +1,7 @@
 import { userAxios } from './AuthService';
 import { getErrorMessage } from '../util';
 
-const apiURL = process.env.REACT_APP_API_URL;
+const apiURL = import.meta.env.VITE_API_URL;
 
 // GET REQUEST : '/public' get all articles
 export const listNewsFeed = async (dispatch) => {
@@ -94,6 +94,7 @@ export const updatePost = async (articleId, newInput, dispatch) => {
         message: response.data.message,
       },
     });
+    return response;
   } catch (error) {
     dispatch({
       type: 'ERROR_MSG',

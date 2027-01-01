@@ -20,14 +20,14 @@ A blogging platform inspired by Medium, built with MongoDB, Express, React and N
 
 | | |
 | --- | --- |
-| **Client** | React 18 (hooks, context and a reducer), React Router 6, Reactstrap / Bootstrap 5, Axios |
+| **Client** | React 19 (hooks, context and a reducer), React Router 7, Reactstrap / Bootstrap 5, Axios, Vite |
 | **Server** | Node.js, Express, Mongoose, Passport (local and JWT strategies), express-validator |
 | **Storage** | MongoDB for data, Cloudinary for images |
-| **Tests** | Jest, Supertest and an in-memory MongoDB for the API; React Testing Library for the client |
+| **Tests** | Vitest, with Supertest and an in-memory MongoDB for the API and React Testing Library for the client |
 
 ## Getting started
 
-You need Node.js 18 or later and a MongoDB database, either local or on [MongoDB Atlas](https://www.mongodb.com/atlas). A [Cloudinary](https://cloudinary.com/) account is only needed to upload images.
+You need Node.js 22.22 or later and a MongoDB database, either local or on [MongoDB Atlas](https://www.mongodb.com/atlas). A [Cloudinary](https://cloudinary.com/) account is only needed to upload images.
 
 **1. Start the API**
 

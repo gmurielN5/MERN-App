@@ -213,23 +213,12 @@ exports.update_article = async (req, res, next) => {
     const article = await Article.findByIdAndUpdate(
       id,
       { $set: updatedArticle },
-      { new: true },
-      (err, article) => {
-        if (err) {
-          res.status(500).json({
-            message: {
-              msgBody: "Something went wrong. Profile not updated",
-              msgError: true,
-            },
-          })
-          return next(err)
-        }
-        return res.status(201).json({
-          article,
-          message: { msgBody: "article succesfully updated", msgError: false },
-        })
-      }
+      { returnDocument: "after" }
     )
+    return res.status(201).json({
+      article,
+      message: { msgBody: "article succesfully updated", msgError: false },
+    })
   } catch (error) {
     return next(error)
   }
@@ -245,7 +234,7 @@ exports.delete_article = async (req, res, next) => {
     const updatedUser = await User.findByIdAndUpdate(
       user,
       { $pull: { articles: id } },
-      { new: true }
+      { returnDocument: "after" }
     )
     const deletedArticle = await Article.findByIdAndDelete(id)
 
@@ -266,7 +255,7 @@ exports.like = async (req, res, next) => {
     let article = await Article.findOneAndUpdate(
       visibleTo(req.user, req.body.articleId),
       { $addToSet: { likes: req.user._id } },
-      { new: true }
+      { returnDocument: "after" }
     )
       .populate("author", User.PUBLIC_FIELDS)
       .exec()
@@ -287,7 +276,7 @@ exports.unlike = async (req, res, next) => {
     let article = await Article.findOneAndUpdate(
       visibleTo(req.user, req.body.articleId),
       { $pull: { likes: req.user._id } },
-      { new: true }
+      { returnDocument: "after" }
     )
       .populate("author", User.PUBLIC_FIELDS)
       .exec()

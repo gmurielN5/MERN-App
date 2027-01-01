@@ -22,7 +22,7 @@ exports.topic_list = async (req, res, next) => {
 
 exports.topic_detail = async (req, res, next) => {
   try {
-    const topic = await Topic.findById({ _id: req.params.id });
+    const topic = await Topic.findById(req.params.id);
     const articlesByTopic = await Article.find({
       topic: req.params.id,
       status: 'Published',

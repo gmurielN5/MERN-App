@@ -93,7 +93,7 @@ exports.update = async (req, res, next) => {
     const user = await User.findByIdAndUpdate(
       ReqUser.id,
       { $set: updatedUser },
-      { new: true }
+      { returnDocument: 'after' }
     );
 
     res.status(200).json({
@@ -121,7 +121,7 @@ exports.remove = async (req, res, next) => {
 
     await Promise.all([
       Article.deleteMany({ author: req.user.id }),
-      User.findOneAndRemove({ _id: ReqUser.id }),
+      User.findOneAndDelete({ _id: ReqUser.id }),
     ]);
     return res.status(200).json({
       user: '',
@@ -158,7 +158,7 @@ exports.addFollower = async (req, res, next) => {
     const user = await User.findByIdAndUpdate(
       req.body.followId,
       { $addToSet: { followers: req.user._id } },
-      { new: true }
+      { returnDocument: 'after' }
     )
       .select(User.PUBLIC_FIELDS)
       .populate(PUBLISHED_ARTICLES)
@@ -199,7 +199,7 @@ exports.removeFollower = async (req, res, next) => {
     const user = await User.findByIdAndUpdate(
       req.body.unfollowId,
       { $pull: { followers: req.user._id } },
-      { new: true }
+      { returnDocument: 'after' }
     )
       .select(User.PUBLIC_FIELDS)
       .populate(PUBLISHED_ARTICLES)

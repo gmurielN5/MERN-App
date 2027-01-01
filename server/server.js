@@ -3,21 +3,18 @@ const express = require('express');
 const cors = require('cors');
 const mongoose = require('mongoose');
 const passport = require('passport');
-const bodyParser = require('body-parser');
 const morgan = require('morgan');
 const path = require('path');
-require('dotenv').config();
+require('dotenv').config({ quiet: true });
 require('./controllers/authController'); // Passport Strategy
 
 const PORT = process.env.PORT || 5000;
 
 const app = express();
 
-app.use(bodyParser.urlencoded({ extended: false }));
-app.use(bodyParser.json());
+app.use(express.urlencoded({ extended: false }));
+app.use(express.json());
 if (process.env.NODE_ENV !== 'test') app.use(morgan('dev'));
-
-mongoose.Promise = global.Promise;
 
 // CORS Configuration
 const corsOptions = {
@@ -62,20 +59,10 @@ app.use((err, req, res, next) => {
   });
 });
 
-app.get('*', function (req, res) {
-  res.sendFile(
-    path.resolve(__dirname, './client/build', 'index.html')
-  );
-});
-
 // Connect and listen only when run directly, so tests can import the app
 if (require.main === module) {
   mongoose
-    .connect(process.env.DB, {
-      useNewUrlParser: true,
-      useUnifiedTopology: true,
-      useFindAndModify: false,
-    })
+    .connect(process.env.DB)
     .then(() => console.log(`Database connected successfully`))
     .catch((err) => console.log(err));
 

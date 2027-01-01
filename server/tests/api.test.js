@@ -1,14 +1,14 @@
-const request = require("supertest")
+import request from "supertest"
 
-const {
+import {
   app,
   createAccount,
   startDatabase,
   stopDatabase,
-} = require("./helpers")
-const User = require("../models/user")
-const Topic = require("../models/topic")
-const Article = require("../models/article")
+} from "./helpers.js"
+import User from "../models/user.js"
+import Topic from "../models/topic.js"
+import Article from "../models/article.js"
 
 beforeAll(startDatabase, 60000)
 afterAll(stopDatabase)

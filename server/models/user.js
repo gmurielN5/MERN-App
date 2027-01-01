@@ -44,11 +44,10 @@ userSchema.methods.toJSON = function () {
   return obj
 }
 
-userSchema.pre("save", async function (next) {
+userSchema.pre("save", async function () {
   const user = this
   const hash = await bcrypt.hash(user.password, 10)
   user.password = hash
-  next()
 })
 
 userSchema.methods.isValidPassword = async function (passwordAttempt) {

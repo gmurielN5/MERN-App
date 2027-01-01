@@ -71,20 +71,26 @@ const ArticleForm = ({ article, isEditing }) => {
     setFile(target.value);
   };
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
+  const savePost = async (status) => {
     const formdata = new FormData();
     formdata.append('img', fileData);
     formdata.append('title', post.title);
     formdata.append('subtitle', post.subtitle);
     formdata.append('body', post.body);
-    formdata.append('status', post.status);
+    formdata.append('status', status);
+
     if (isEditing) {
-      updatePost(articleId, formdata, dispatch);
+      const response = await updatePost(articleId, formdata, dispatch);
+      if (response) setPost((post) => ({ ...post, status }));
     } else {
       const response = await addPost(user._id, formdata, dispatch);
       if (response) navigate('/dashboard');
     }
+  };
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    savePost(post.status);
   };
 
   return (
@@ -104,11 +110,9 @@ const ArticleForm = ({ article, isEditing }) => {
             {post.status === 'Draft' ? (
               <Button
                 color="dark"
-                type="submit"
+                type="button"
                 className="mx-2"
-                onClick={(e) =>
-                  setPost({ ...post, status: 'Published' })
-                }
+                onClick={() => savePost('Published')}
               >
                 Publish
               </Button>

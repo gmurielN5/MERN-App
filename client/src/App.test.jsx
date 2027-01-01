@@ -1,4 +1,3 @@
-import '@testing-library/jest-dom';
 import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
@@ -48,15 +47,15 @@ const openApp = (path) =>
   );
 
 const logIn = async () => {
-  userEvent.type(
+  await userEvent.type(
     await screen.findByPlaceholderText('Enter email'),
     'alice@example.com'
   );
-  userEvent.type(
+  await userEvent.type(
     screen.getByPlaceholderText('Enter password'),
     'password1'
   );
-  userEvent.click(screen.getByRole('button', { name: 'Login' }));
+  await userEvent.click(screen.getByRole('button', { name: 'Login' }));
 };
 
 beforeEach(() => {
@@ -75,12 +74,12 @@ beforeEach(() => {
         user: { _id: alice._id, username: 'alice' },
       }),
   };
-  jest.spyOn(userAxios, 'get').mockImplementation(call('GET'));
-  jest.spyOn(userAxios, 'post').mockImplementation(call('POST'));
-  jest.spyOn(userAxios, 'put').mockImplementation(call('PUT'));
+  vi.spyOn(userAxios, 'get').mockImplementation(call('GET'));
+  vi.spyOn(userAxios, 'post').mockImplementation(call('POST'));
+  vi.spyOn(userAxios, 'put').mockImplementation(call('PUT'));
 });
 
-afterEach(() => jest.restoreAllMocks());
+afterEach(() => vi.restoreAllMocks());
 
 describe('refreshing the page while logged in', () => {
   beforeEach(() => localStorage.setItem('token', 'valid'));
@@ -104,7 +103,7 @@ describe('refreshing the page while logged in', () => {
         user: { ...bob, followers: [alice._id] },
       });
     openApp('/post-id');
-    userEvent.click(await screen.findByRole('button', { name: 'Follow' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Follow' }));
     expect(
       await screen.findByRole('button', { name: 'Unfollow' })
     ).toBeInTheDocument();
@@ -139,7 +138,7 @@ describe('login', () => {
     ).toBeInTheDocument();
 
     api['POST /login'] = success;
-    userEvent.click(screen.getByRole('button', { name: 'Login' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Login' }));
     expect(await screen.findByText('Who to follow')).toBeInTheDocument();
     expect(
       screen.queryByText('Email or Password is wrong')
@@ -168,7 +167,7 @@ describe('saving an article', () => {
     api['POST /dashboard/alice-id'] = () => fail(500, 'Save failed');
     openApp('/dashboard/new');
     const save = await screen.findByRole('button', { name: 'Save Draft' });
-    userEvent.click(save);
+    await userEvent.click(save);
     expect(await screen.findByText('Save failed')).toHaveClass(
       'alert-danger'
     );
@@ -176,11 +175,49 @@ describe('saving an article', () => {
     expect(save).toBeInTheDocument();
 
     api['POST /dashboard/alice-id'] = () => ok(created);
-    userEvent.click(save);
+    await userEvent.click(save);
     expect(await screen.findByText('Who to follow')).toBeInTheDocument();
     expect(screen.getByText('article created')).not.toHaveClass(
       'alert-danger'
     );
+  });
+});
+
+describe('publishing', () => {
+  beforeEach(() => localStorage.setItem('token', 'valid'));
+
+  test('Publish saves a new article as published in one click', async () => {
+    const create = vi.fn(() => ok({ article: post, message: null }));
+    api['POST /dashboard/alice-id'] = create;
+    openApp('/dashboard/new');
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'Publish' })
+    );
+    expect(await screen.findByText('Who to follow')).toBeInTheDocument();
+    expect(create).toHaveBeenCalledTimes(1);
+    expect(create.mock.calls[0][0].get('status')).toBe('Published');
+  });
+
+  test('an existing draft stays a draft until it is published', async () => {
+    const draft = { ...post, status: 'Draft', author: alice._id };
+    const update = vi.fn(() => ok({ article: draft, message: null }));
+    api['GET /dashboard/post-id'] = () => ok({ article: draft, user: alice });
+    api['PUT /dashboard/post-id'] = update;
+    openApp('/post-id');
+
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'Update' })
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'Publish' }));
+    await waitFor(() =>
+      expect(
+        screen.queryByRole('button', { name: 'Publish' })
+      ).not.toBeInTheDocument()
+    );
+    expect(update.mock.calls.map(([form]) => form.get('status'))).toEqual([
+      'Draft',
+      'Published',
+    ]);
   });
 });
 
@@ -190,8 +227,8 @@ describe('likes, follows and missing articles', () => {
     const title = await screen.findByText('Hello world');
     const likeButton = title.parentElement.querySelector('button');
     // React Router ignores navigation until its effects have run, so retry
-    await waitFor(() => {
-      userEvent.click(likeButton);
+    await waitFor(async () => {
+      await userEvent.click(likeButton);
       expect(screen.getByText('Welcome Back.')).toBeInTheDocument();
     });
     expect(userAxios.put).not.toHaveBeenCalled();
@@ -202,7 +239,7 @@ describe('likes, follows and missing articles', () => {
     api['PUT /user/user/follow'] = () =>
       ok({ userId: alice._id, followId: bob._id, user: bob });
     openApp('/dashboard');
-    userEvent.click(await screen.findByRole('button', { name: 'Follow' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Follow' }));
     expect(
       await screen.findByRole('button', { name: 'Unfollow' })
     ).toBeInTheDocument();
@@ -232,8 +269,8 @@ describe('likes, follows and missing articles', () => {
 describe('search', () => {
   const searchFor = async (text) => {
     const input = await screen.findByLabelText('Search articles');
-    userEvent.clear(input);
-    userEvent.type(input, `${text}{enter}`);
+    await userEvent.clear(input);
+    await userEvent.type(input, `${text}{enter}`);
   };
 
   test('shows matching articles from the dashboard search bar', async () => {

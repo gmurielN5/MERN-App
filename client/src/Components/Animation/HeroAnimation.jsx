@@ -5,7 +5,7 @@ import {
   useTrail,
   animated,
   useSpringRef,
-} from 'react-spring';
+} from '@react-spring/web';
 
 import { Text } from './Text';
 

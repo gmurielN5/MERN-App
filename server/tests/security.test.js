@@ -1,14 +1,15 @@
-const request = require("supertest")
+import request from "supertest"
 
-const {
+import {
   app,
   createAccount,
   startDatabase,
   stopDatabase,
-} = require("./helpers")
-const User = require("../models/user")
-const Article = require("../models/article")
-const Topic = require("../models/topic")
+} from "./helpers.js"
+import User from "../models/user.js"
+import Article from "../models/article.js"
+import Topic from "../models/topic.js"
+import userController from "../controllers/userController.js"
 
 const UNKNOWN_ID = "507f1f77bcf86cd799439011"
 
@@ -179,11 +180,10 @@ describe("impersonation", () => {
 describe("unknown user", () => {
   // Before the fix, the handler kept running after the 404 and crashed Node.
   test("returns one 404 and never reaches the route handler", async () => {
-    const { userByID } = require("../controllers/userController")
-    const res = { status: jest.fn().mockReturnThis(), json: jest.fn() }
-    const next = jest.fn()
+    const res = { status: vi.fn().mockReturnThis(), json: vi.fn() }
+    const next = vi.fn()
 
-    await userByID({}, res, next, UNKNOWN_ID)
+    await userController.userByID({}, res, next, UNKNOWN_ID)
 
     expect(res.status).toHaveBeenCalledWith(404)
     expect(next).not.toHaveBeenCalled()

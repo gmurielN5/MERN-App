@@ -1,7 +1,7 @@
 import axios from 'axios';
 import { userAxios } from './AuthService';
 
-const apiURL = process.env.REACT_APP_API_URL;
+const apiURL = import.meta.env.VITE_API_URL;
 
 export const getTopicList = () => {
   return axios

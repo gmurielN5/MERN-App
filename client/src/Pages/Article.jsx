@@ -13,7 +13,7 @@ import { SearchBar } from '../Components/Search/Search';
 import { Profile } from '../Components/User/UserProfile/Profile';
 import { SuggestedPosts } from '../Components/Article/SuggestedPosts/SuggestedPost';
 
-const apiURL = process.env.REACT_APP_API_URL;
+const apiURL = import.meta.env.VITE_API_URL;
 
 const Article = () => {
   const { store } = useContext(AuthContext);

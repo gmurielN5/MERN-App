@@ -1,21 +1,15 @@
-process.env.JWT_SECRET = "test-secret"
+import mongoose from "mongoose"
+import request from "supertest"
+import { MongoMemoryServer } from "mongodb-memory-server"
 
-const mongoose = require("mongoose")
-const request = require("supertest")
-const { MongoMemoryServer } = require("mongodb-memory-server")
-
-const app = require("../server")
-const User = require("../models/user")
+import app from "../server.js"
+import User from "../models/user.js"
 
 let mongo
 
 const startDatabase = async () => {
   mongo = await MongoMemoryServer.create()
-  await mongoose.connect(mongo.getUri(), {
-    useNewUrlParser: true,
-    useUnifiedTopology: true,
-    useFindAndModify: false,
-  })
+  await mongoose.connect(mongo.getUri())
   // Wait for the unique indexes on email and username
   await User.init()
 }
@@ -39,4 +33,4 @@ const createAccount = async (username) => {
   return { id: res.body.user._id, auth: `Bearer ${res.body.token}` }
 }
 
-module.exports = { app, createAccount, startDatabase, stopDatabase }
+export { app, createAccount, startDatabase, stopDatabase }
