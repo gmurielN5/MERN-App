@@ -52,7 +52,7 @@ const ViewTemplate = ({ author, article, setArticle }) => {
         className="img-fluid py-4"
         alt={article.title}
       ></img>
-      <p>{article.body}</p>
+      <p className="article-body">{article.body}</p>
       <Col className="d-flex justify-content-end px-0 pb-4">
         <p className="text-muted">{article.likes.length} </p>
         <LikeButton like={like} onClick={clickLikes} />

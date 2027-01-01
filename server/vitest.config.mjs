@@ -9,7 +9,7 @@ export default defineConfig({
       deps: {
         // Let Node load the app itself, exactly as in production. Otherwise
         // Vitest could load the models a second time.
-        external: [/\/(controllers|Middleware|models|routes)\//, /\/server\.js$/],
+        external: [/\/(controllers|Middleware|models|routes|seed)\//, /\/server\.js$/],
       },
     },
   },

@@ -1,10 +1,11 @@
 import React from "react"
 
-export const Text = () => {
+// The same words twice, slightly offset, like a misaligned print
+export const Text = ({ children }) => {
   return (
     <>
-      <h2 className="name ">00010110110001011011</h2>
-      <h2 className="name blue">0001011011000101101</h2>
+      <h2 className="name">{children}</h2>
+      <h2 className="name blue">{children}</h2>
     </>
   )
 }

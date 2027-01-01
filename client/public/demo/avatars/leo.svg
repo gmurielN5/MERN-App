@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200">
+  <title>Abstract: circle and diagonal</title>
+  <rect width="200" height="200" fill="#0b9bd0"/>
+  <path d="M0 200L200 0v200z" fill="#151515"/>
+  <circle cx="100" cy="100" r="52" fill="#dde0d0"/>
+  <path d="M63.2 136.8a52 52 0 0 0 73.6-73.6z" fill="#f24d2e"/>
+</svg>

@@ -301,6 +301,11 @@ textarea {
   width: 88px;
   height: 88px;
 }
+/* Crop photos that aren't square instead of stretching them */
+.avatar,
+.avatarThumbnail {
+  object-fit: cover;
+}
 
 .cardimg {
   width: 150px;
@@ -321,6 +326,11 @@ textarea {
   white-space: nowrap;
 }
 
+/* Keep the line breaks that writers type */
+.article-body {
+  white-space: pre-line;
+}
+
 .opacityIndex {
   position: absolute;
   font-size: 2em;
@@ -332,6 +342,7 @@ textarea {
   MISC STYLES
 ==================================== */
 .hero {
+  cursor: default; /* no text cursor over the headline */
   display: flex;
   flex-direction: column;
   justify-content: center;

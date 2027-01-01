@@ -50,9 +50,9 @@ export const Profile = ({ author, setAuthor }) => {
                 {author.followers.length} followers
               </p>
             </Col>
-            <Col className="card-text">
+            <Col>
               {!author.about ? null : (
-                <span className=" text-muted">{author.about}</span>
+                <span className="text-muted">{author.about}</span>
               )}
             </Col>
           </Container>

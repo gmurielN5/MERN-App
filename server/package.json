@@ -11,6 +11,7 @@
     "server": "nodemon server.js",
     "develop": "nodemon",
     "start": "node server.js",
+    "seed": "node seed/run.js",
     "test": "vitest run"
   },
   "engines": {

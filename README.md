@@ -1,6 +1,6 @@
 # Voice
 
-A blogging platform inspired by Medium, built with MongoDB, Express, React and Node.js. Write stories, save them as drafts or publish them, follow other writers and like their posts.
+A blogging platform inspired by Medium, built with MongoDB, Express, React and Node.js. A home for stories about art, design, music, film, food and photography: write them, save them as drafts or publish them, follow other writers and like their posts.
 
 ![Voice home page for a logged-in user](docs/screenshots/dashboard.png)
 
@@ -40,6 +40,8 @@ npm start
 
 The API runs on http://localhost:8000.
 
+To fill the database with sample articles, run `npm run seed`. It can be run again to reset them, and never changes other people's accounts or articles. Set `SEED_PASSWORD` in `.env` first if you want to log in as a sample writer, such as `maya@example.com`.
+
 **2. Start the client** in a second terminal
 
 ```sh
@@ -76,8 +78,13 @@ server
 ├── controllers/   Request handling
 ├── models/        Mongoose schemas
 ├── routes/        Express routes
+├── seed/          Sample articles
 └── tests/         API tests
 ```
+
+## Sample content
+
+The writers and articles in the demo and screenshots are fictional, and their avatars are abstract drawings. The photos are free to use (CC0), with thanks to [Steve Johnson](https://stocksnap.io/photo/paint-supplies-0BDFNIEMFZ), [Dave Meier](https://stocksnap.io/photo/bikes-bicycles-B7EAB1A84F), [Travis Soule](https://stocksnap.io/photo/vinyl-record-55UE1YGUPU), [Foodie Girl](https://stocksnap.io/photo/bowl-soup-WOZ7PQGMMI), [Manolo Chrétien](https://stocksnap.io/photo/wall-poster-ZEDZNMLJ4G) and [rawpixel](https://www.rawpixel.com/image/5921030/photo-image-background-public-domain-red).
 
 ## License
 

@@ -25,17 +25,21 @@ const PublicHomePage = () => {
           <Col className="hero px-5">
             <Row className="py-5">
               <h5 style={{ color: 'white', letterSpacing: '0.5rem' }}>
-                Start a blog for free
+                Art, travel, culture, ideas
               </h5>
             </Row>
             <Row className="pt-2">
-              <h2>Write, Read,</h2>
+              <h2>Make things.</h2>
             </Row>
             <Row>
-              <h2>Discover, Share</h2>
+              <h2>Tell the story.</h2>
             </Row>
             <Row>
-              <p>Exclusive content by developers, for developers</p>
+              <p>
+                Voice is a place for stories about art, travel, culture and
+                everyday life. Read what others have to say, or write your
+                own.
+              </p>
             </Row>
             <Row className="pt-2 pb-5">
               <Link to="/signup">

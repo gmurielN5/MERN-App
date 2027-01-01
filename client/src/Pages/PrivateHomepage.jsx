@@ -33,7 +33,7 @@ const PrivateHomepage = () => {
               </Col>
             </Row>
           ) : null}
-          <Container fluid className="border-bottom" s>
+          <Container fluid className="border-bottom">
             <FilterButton />
           </Container>
 

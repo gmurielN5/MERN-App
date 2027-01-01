@@ -113,7 +113,7 @@ describe('refreshing the page while logged in', () => {
     api['GET /user/profile'] = () => fail(401, 'user not found');
     openApp('/dashboard');
     expect(
-      await screen.findByText('Start a blog for free')
+      await screen.findByText('Tell the story.')
     ).toBeInTheDocument();
     expect(localStorage.getItem('token')).toBeNull();
   });
@@ -122,7 +122,7 @@ describe('refreshing the page while logged in', () => {
     api['GET /user/profile'] = () =>
       Promise.reject(new Error('Network Error'));
     openApp('/dashboard');
-    await screen.findByText('Start a blog for free');
+    await screen.findByText('Tell the story.');
     expect(localStorage.getItem('token')).toBe('valid');
   });
 });
