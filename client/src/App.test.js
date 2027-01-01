@@ -208,6 +208,15 @@ describe('likes, follows and missing articles', () => {
     ).toBeInTheDocument();
   });
 
+  test('the homepage does not suggest following yourself', async () => {
+    localStorage.setItem('token', 'valid');
+    api['GET /public'] = () =>
+      ok({ articles: [], users: [alice, bob], topics: [] });
+    openApp('/dashboard');
+    expect(await screen.findByText('bob')).toBeInTheDocument();
+    expect(screen.queryByText('alice')).not.toBeInTheDocument();
+  });
+
   test('a missing article shows a message instead of loading forever', async () => {
     api['GET /dashboard/post-id'] = () => fail(404, 'Article not found');
     openApp('/post-id');

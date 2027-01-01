@@ -21,7 +21,6 @@ import {
   updatePost,
 } from '../../../Services/ContentService';
 
-// import { AddTopic } from "../../Topics/AddTopic/AddTopic"
 import Editable from '../../Utils/FormGrid/Editable';
 import ImageUpload from '../../Utils/ImageUpload/Upload';
 
@@ -205,9 +204,6 @@ const ArticleForm = ({ article, isEditing }) => {
                 className="formtext p-0 my-0"
               />
             </Editable>
-            {/* <Container className="py-5 px-0 d-flex justify-content-end">
-              <AddTopic topics={store.topics} />
-            </Container> */}
           </FormGroup>
         </Container>
       </Form>

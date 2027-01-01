@@ -257,6 +257,17 @@ textarea {
   border: none;
   background-color: transparent;
 }
+
+/* Draw the focus outline around the rounded bar, not the square input */
+.search:focus {
+  background-color: transparent;
+  box-shadow: none;
+}
+
+.searchbar:focus-within {
+  box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.25);
+}
+
 .input-group-text {
   background-color: transparent;
   border: none;

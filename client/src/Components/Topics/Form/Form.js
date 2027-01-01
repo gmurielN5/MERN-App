@@ -8,12 +8,6 @@ export const Topics = () => {
   const handleSubmit = (e) => {
     e.preventDefault()
     postTopic(topic)
-      .then((data) => {
-        // console.log(data)
-      })
-      .catch((error) => {
-        // console.log(error.message)
-      })
   }
 
   return (
