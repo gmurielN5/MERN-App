@@ -31,15 +31,13 @@ const LoginForm = () => {
     e.preventDefault();
 
     const login = async () => {
-      await Login(user, dispatch).then((response) => {
-        const { isAuthenticated, user, token } = response.data;
-        if (isAuthenticated) {
-          setToken('token', token);
-          setUser(user);
-          setIsAuthenticated(isAuthenticated);
-          navigate(from, { replace: true });
-        }
-      });
+      const response = await Login(user, dispatch);
+      // On failure, Login has already dispatched the error message
+      if (!response?.data.isAuthenticated) return;
+
+      await setToken('token', response.data.token);
+      setIsAuthenticated(true);
+      navigate(from, { replace: true });
     };
     login();
   };

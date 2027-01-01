@@ -1,6 +1,7 @@
-import React, { useContext } from 'react';
+import React, { useContext, useEffect } from 'react';
 import { Container, Col, Row } from 'reactstrap';
 import { AuthContext } from '../Context/AuthContext';
+import { listNewsFeed } from '../Services/ContentService';
 
 import { FilterButton } from '../Components/Article/Feeds/FilterButton';
 import { SuggestedPosts } from '../Components/Article/SuggestedPosts/SuggestedPost';
@@ -10,7 +11,12 @@ import { ListTopics } from '../Components/Topics/ListTopics/ListTopics';
 import { SearchBar } from '../Components/Search/Search';
 
 const PrivateHomepage = () => {
-  const { store } = useContext(AuthContext);
+  const { store, dispatch } = useContext(AuthContext);
+
+  useEffect(() => {
+    listNewsFeed(dispatch);
+  }, [dispatch]);
+
   return (
     <Container fluid>
       <Row sm="2" xs="1">

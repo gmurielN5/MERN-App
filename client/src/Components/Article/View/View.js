@@ -30,10 +30,10 @@ const ViewTemplate = ({ author, article, setArticle }) => {
     let callApi = like ? unLike : addLike
     if (!isAuthenticated) {
       navigate("/login", { replace: true })
+      return
     }
     callApi(user._id, articleId, dispatch).then((response) => {
-      const { article } = response.data
-      setArticle(article)
+      if (response) setArticle(response.data.article)
     })
   }
 

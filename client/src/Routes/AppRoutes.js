@@ -26,7 +26,11 @@ import NotFound from '../Pages/NotFound';
 import ProtectedRoute from './ProtectedRoute';
 
 function AppRoutes() {
-  const { store, isAuthenticated } = useContext(AuthContext);
+  const { store, isAuthenticated, isCheckingAuth } =
+    useContext(AuthContext);
+
+  if (isCheckingAuth) return <Loading loading />;
+
   return (
     <Container fluid>
       <Row

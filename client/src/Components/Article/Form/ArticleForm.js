@@ -72,7 +72,7 @@ const ArticleForm = ({ article, isEditing }) => {
     setFile(target.value);
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     const formdata = new FormData();
     formdata.append('img', fileData);
@@ -83,10 +83,8 @@ const ArticleForm = ({ article, isEditing }) => {
     if (isEditing) {
       updatePost(articleId, formdata, dispatch);
     } else {
-      addPost(user._id, formdata, dispatch);
-      if (!store.Loading && !store.isError) {
-        navigate('/dashboard');
-      }
+      const response = await addPost(user._id, formdata, dispatch);
+      if (response) navigate('/dashboard');
     }
   };
 

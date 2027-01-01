@@ -55,6 +55,7 @@ const Settings = () => {
 
   const handleDeleteUser = (id) => {
     deleteUser(id, dispatch).then((response) => {
+      if (!response) return;
       removeToken('token');
       setIsAuthenticated(false);
     });

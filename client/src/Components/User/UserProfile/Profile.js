@@ -33,8 +33,8 @@ export const Profile = ({ author, setAuthor }) => {
       navigate('/login', { replace: true });
     } else {
       callApi(user._id, author._id, dispatch).then((response) => {
-        const { user } = response.data;
-        setAuthor(user);
+        // Lists of users have no setAuthor: they update through the store
+        if (response && setAuthor) setAuthor(response.data.user);
       });
     }
   };

@@ -1,5 +1,5 @@
 import axios from 'axios';
-import { getToken } from '../util';
+import { getErrorMessage, getToken, removeToken } from '../util';
 
 export const userAxios = axios.create();
 
@@ -29,7 +29,7 @@ export const Register = (user) => {
       return response.data;
     })
     .catch((error) => {
-      return error.response.data;
+      return { message: getErrorMessage(error) };
     });
 };
 
@@ -47,29 +47,23 @@ export const Login = async (user, dispatch) => {
   } catch (error) {
     dispatch({
       type: 'ERROR_MSG',
-      payload: error.response.data.message,
+      payload: getErrorMessage(error),
     });
   }
 };
 
-export const IsAuthenticated = async (dispatch, didCancel) => {
-  dispatch({ type: 'LOADING' });
+// Log the user back in from a stored token. Returns true when it is valid.
+export const restoreSession = async (dispatch) => {
   try {
-    const response = await userAxios.get(`${apiURL}/user/profile`);
-    if (!didCancel) {
-      dispatch({
-        type: 'USER_SUCCESS',
-        payload: {
-          user: response.data.user,
-        },
-      });
-      return response;
-    }
+    const session = await userAxios.get(`${apiURL}/user/profile`);
+    // The session only has basic fields; the app also needs articles, following...
+    const profile = await userAxios.get(
+      `${apiURL}/user/${session.data.user._id}`
+    );
+    dispatch({ type: 'USER_SUCCESS', payload: { user: profile.data } });
+    return true;
   } catch (error) {
-    if (!didCancel) {
-      dispatch({
-        type: 'ERROR',
-      });
-    }
+    if (error.response?.status === 401) removeToken('token');
+    return false;
   }
 };

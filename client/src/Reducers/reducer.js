@@ -23,6 +23,7 @@ export const dataFetchReducer = (state, action) => {
       return {
         ...state,
         Loading: true,
+        isError: null,
       };
 
     case 'USER_SUCCESS':
@@ -179,6 +180,7 @@ export const dataFetchReducer = (state, action) => {
       return {
         ...state,
         isError: true,
+        message: action.payload || null,
         Loading: false,
       };
 

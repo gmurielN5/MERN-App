@@ -15,14 +15,7 @@ const PublicHomePage = () => {
   const { store, dispatch } = useContext(AuthContext);
 
   useEffect(() => {
-    let didCancel = false;
-    const fetchArticles = () => {
-      listNewsFeed(dispatch, didCancel);
-    };
-    fetchArticles();
-    return () => {
-      didCancel = true;
-    };
+    listNewsFeed(dispatch);
   }, [dispatch]);
 
   return (

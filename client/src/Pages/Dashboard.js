@@ -6,17 +6,11 @@ import { getProfile } from '../Services/UserService';
 const Dashboard = () => {
   const { store, dispatch } = useContext(AuthContext);
 
-  useEffect(() => {
-    let didCancel = false;
-    const fetchUser = async () => {
-      await getProfile(store.user._id, dispatch, didCancel);
-    };
-    fetchUser();
+  const userId = store.user?._id;
 
-    return () => {
-      didCancel = true;
-    };
-  }, [dispatch, store.user._id]);
+  useEffect(() => {
+    if (userId) getProfile(userId, dispatch);
+  }, [dispatch, userId]);
 
   return <Outlet />;
 };

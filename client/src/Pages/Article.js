@@ -3,6 +3,7 @@ import { Container, Row, Col } from 'reactstrap';
 import { userAxios } from '../Services/AuthService';
 import { useParams } from 'react-router-dom';
 import { AuthContext } from '../Context/AuthContext';
+import { getErrorMessage } from '../util';
 import Loading from '../Components/Loading/Loading';
 import Message from '../Components/Message/Message';
 
@@ -35,7 +36,8 @@ const Article = () => {
           setLoading(false);
         })
         .catch((error) => {
-          setMessage(error.response.data.message);
+          setMessage(getErrorMessage(error));
+          setLoading(false);
         });
     };
     fetchData();
