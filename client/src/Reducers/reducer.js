@@ -40,10 +40,7 @@ export const dataFetchReducer = (state, action) => {
         isError: null,
         user: {
           ...state.user,
-          following: [
-            ...state.user.following,
-            action.payload.followId,
-          ],
+          following: [...state.user.following, action.payload.followId],
         },
         users: state.users.map((a) => {
           if (a._id === action.payload.userId) {
@@ -69,7 +66,7 @@ export const dataFetchReducer = (state, action) => {
         user: {
           ...state.user,
           following: state.user.following.filter(
-            (a) => a !== action.payload.unfollowId
+            (a) => a !== action.payload.unfollowId,
           ),
         },
         users: state.users.map((a) => {
@@ -77,15 +74,13 @@ export const dataFetchReducer = (state, action) => {
             return {
               ...a,
               following: a.following.filter(
-                (a) => a !== action.payload.unfollowId
+                (a) => a !== action.payload.unfollowId,
               ),
             };
           } else if (a._id === action.payload.unfollowId) {
             return {
               ...a,
-              followers: a.followers.filter(
-                (a) => a !== action.payload.userId
-              ),
+              followers: a.followers.filter((a) => a !== action.payload.userId),
             };
           } else {
             return a;
@@ -152,14 +147,10 @@ export const dataFetchReducer = (state, action) => {
     case 'DELETE_CONTENT_SUCCESS':
       return {
         ...state,
-        articles: state.articles.filter(
-          (a) => a._id !== action.payload
-        ),
+        articles: state.articles.filter((a) => a._id !== action.payload),
         user: {
           ...state.user,
-          articles: state.user.articles.filter(
-            (a) => a._id !== action.payload
-          ),
+          articles: state.user.articles.filter((a) => a._id !== action.payload),
         },
         Loading: false,
       };
@@ -183,9 +174,7 @@ export const dataFetchReducer = (state, action) => {
           if (a._id === action.payload.id) {
             return {
               ...a,
-              likes: a.likes.filter(
-                (a) => a !== action.payload.userId
-              ),
+              likes: a.likes.filter((a) => a !== action.payload.userId),
             };
           }
           return a;

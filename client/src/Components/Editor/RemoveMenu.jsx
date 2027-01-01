@@ -5,7 +5,7 @@ import EditorButton from './EditorButton';
 
 const isBlockSelected = ({ state }) =>
   ['image', 'youtube', 'horizontalRule'].includes(
-    state.selection.node?.type.name
+    state.selection.node?.type.name,
   );
 
 // Appears above a selected image, video or divider

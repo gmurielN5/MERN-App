@@ -31,7 +31,7 @@ A blogging platform inspired by Medium, built with MongoDB, Express, React and N
 | **Editor** | Tiptap, with the HTML cleaned on the server by sanitize-html |
 | **Storage** | MongoDB for data, Cloudinary for images |
 | **Tests** | Vitest, with Supertest and an in-memory MongoDB for the API and React Testing Library for the client |
-| **Checks** | ESLint and GitHub Actions, on every push |
+| **Checks** | ESLint, Prettier and GitHub Actions, on every push |
 
 ## Getting started
 
@@ -70,7 +70,7 @@ cd server && npm test   # downloads a temporary MongoDB on the first run
 cd client && npm test
 ```
 
-`npm run lint` checks the code with ESLint in either folder. GitHub Actions runs the linter, both test suites and the client build on every push.
+`npm run lint` checks the code with ESLint in either folder, and `npm run format` formats it with Prettier. GitHub Actions runs the linter, the format check, both test suites and the client build on every push.
 
 The API tests focus on authorization: for example, that users cannot edit each other's articles, act on someone else's behalf, or see someone else's drafts, email or password hash. They also check that scripts cannot be hidden inside an article.
 

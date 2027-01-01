@@ -87,7 +87,9 @@ const InsertMenu = ({ editor, onImage }) => {
       )}
       <FloatingMenu
         editor={editor}
-        shouldShow={({ view, state }) => view.hasFocus() && isOnEmptyLine(state)}
+        shouldShow={({ view, state }) =>
+          view.hasFocus() && isOnEmptyLine(state)
+        }
         options={OPTIONS}
         updateDelay={0}
         className="insert-menu"

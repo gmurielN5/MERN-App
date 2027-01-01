@@ -30,7 +30,7 @@ export const listFollowing = async (userId, dispatch) => {
   dispatch({ type: 'LOADING' });
   try {
     const response = await userAxios.get(
-      `${apiURL}/dashboard/following/${userId}`
+      `${apiURL}/dashboard/following/${userId}`,
     );
 
     dispatch({
@@ -50,14 +50,14 @@ export const listFollowing = async (userId, dispatch) => {
 // The pages after the first. They return { articles, nextCursor }
 export const getMoreArticles = async (cursor) => {
   const response = await userAxios.get(
-    `${apiURL}/dashboard/articles?cursor=${cursor}`
+    `${apiURL}/dashboard/articles?cursor=${cursor}`,
   );
   return response.data;
 };
 
 export const getMoreFollowing = async (userId, cursor) => {
   const response = await userAxios.get(
-    `${apiURL}/dashboard/following/${userId}?cursor=${cursor}`
+    `${apiURL}/dashboard/following/${userId}?cursor=${cursor}`,
   );
   return response.data;
 };
@@ -65,7 +65,7 @@ export const getMoreFollowing = async (userId, cursor) => {
 // GET : '/dashboard/search' published articles matching a text
 export const searchArticles = async (query) => {
   const response = await userAxios.get(
-    `${apiURL}/dashboard/search?q=${encodeURIComponent(query)}`
+    `${apiURL}/dashboard/search?q=${encodeURIComponent(query)}`,
   );
   return response.data.articles;
 };
@@ -76,7 +76,7 @@ export const addPost = async (userId, newitem, dispatch) => {
   try {
     const response = await userAxios.post(
       `${apiURL}/dashboard/${userId}`,
-      newitem
+      newitem,
     );
     dispatch({
       type: 'ADD_CONTENT_SUCCESS',
@@ -101,7 +101,7 @@ export const uploadImage = async (file, dispatch) => {
   try {
     const response = await userAxios.post(
       `${apiURL}/dashboard/article/image`,
-      formdata
+      formdata,
     );
     return response.data.url;
   } catch (error) {
@@ -131,7 +131,7 @@ export const updatePost = async (articleId, newInput, dispatch) => {
   try {
     const response = await userAxios.put(
       `${apiURL}/dashboard/${articleId}`,
-      newInput
+      newInput,
     );
     dispatch({
       type: 'EDIT_CONTENT_SUCCESS',
@@ -156,9 +156,7 @@ export const deletePost = async (articleId, dispatch) => {
     type: 'LOADING',
   });
   try {
-    const response = await userAxios.delete(
-      `${apiURL}/dashboard/${articleId}`
-    );
+    const response = await userAxios.delete(`${apiURL}/dashboard/${articleId}`);
     dispatch({
       type: 'DELETE_CONTENT_SUCCESS',
       payload: response.data.article._id,
@@ -174,13 +172,10 @@ export const deletePost = async (articleId, dispatch) => {
 // Add likes
 export const addLike = async (userId, articleId, dispatch) => {
   try {
-    const response = await userAxios.put(
-      `${apiURL}/dashboard/article/like`,
-      {
-        userId: userId,
-        articleId: articleId,
-      }
-    );
+    const response = await userAxios.put(`${apiURL}/dashboard/article/like`, {
+      userId: userId,
+      articleId: articleId,
+    });
     dispatch({
       type: 'ADD_LIKE',
       payload: {
@@ -201,13 +196,10 @@ export const addLike = async (userId, articleId, dispatch) => {
 // Unlikes
 export const unLike = async (userId, articleId, dispatch) => {
   try {
-    const response = await userAxios.put(
-      `${apiURL}/dashboard/article/unlike`,
-      {
-        userId: userId,
-        articleId: articleId,
-      }
-    );
+    const response = await userAxios.put(`${apiURL}/dashboard/article/unlike`, {
+      userId: userId,
+      articleId: articleId,
+    });
     dispatch({
       type: 'REMOVE_LIKE',
       payload: {

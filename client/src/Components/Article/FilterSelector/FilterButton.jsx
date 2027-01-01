@@ -1,4 +1,4 @@
-import { Button } from "reactstrap"
+import { Button } from 'reactstrap';
 
 const FilterButton = ({ name, isPressed, setFilter }) => {
   return (
@@ -11,7 +11,7 @@ const FilterButton = ({ name, isPressed, setFilter }) => {
     >
       {name}
     </Button>
-  )
-}
+  );
+};
 
-export default FilterButton
+export default FilterButton;

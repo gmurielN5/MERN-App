@@ -109,7 +109,7 @@ const RichTextEditor = ({ article, onChange, uploadImage }) => {
   const addImages = (files) => {
     files.reduce(
       (previous, file) => previous.then(() => addImage(file)),
-      Promise.resolve()
+      Promise.resolve(),
     );
     return files.length > 0;
   };

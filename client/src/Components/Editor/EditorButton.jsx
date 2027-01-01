@@ -2,7 +2,13 @@ import React from 'react';
 import Tooltip from '../Utils/Tooltip/Tooltip';
 
 // An icon button for the editor menus
-const EditorButton = ({ label, icon: Icon, active, onClick, className = '' }) => (
+const EditorButton = ({
+  label,
+  icon: Icon,
+  active,
+  onClick,
+  className = '',
+}) => (
   <Tooltip text={label} placement="top">
     <button
       type="button"

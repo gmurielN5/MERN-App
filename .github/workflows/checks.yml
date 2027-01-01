@@ -26,6 +26,7 @@ jobs:
           cache-dependency-path: ${{ matrix.app }}/yarn.lock
       - run: yarn install --frozen-lockfile
       - run: yarn lint
+      - run: yarn format:check
       - run: yarn test
       - if: matrix.app == 'client'
         run: yarn build

@@ -1,6 +1,6 @@
-import { Button } from "reactstrap"
+import { Button } from 'reactstrap';
 
-import { HandThumbsUp } from "react-bootstrap-icons"
+import { HandThumbsUp } from 'react-bootstrap-icons';
 
 export const LikeButton = ({ like, onClick }) => {
   return (
@@ -11,7 +11,7 @@ export const LikeButton = ({ like, onClick }) => {
       aria-pressed={like}
       onClick={onClick}
     >
-      <HandThumbsUp size={28} color={like ? "black" : "grey"} />
+      <HandThumbsUp size={28} color={like ? 'black' : 'grey'} />
     </Button>
-  )
-}
+  );
+};

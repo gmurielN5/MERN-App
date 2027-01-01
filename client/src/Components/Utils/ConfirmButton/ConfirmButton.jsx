@@ -1,11 +1,5 @@
 import React, { useState } from 'react';
-import {
-  Button,
-  Modal,
-  ModalBody,
-  ModalFooter,
-  ModalHeader,
-} from 'reactstrap';
+import { Button, Modal, ModalBody, ModalFooter, ModalHeader } from 'reactstrap';
 
 // A button that asks before doing something that can't be undone.
 // Other props, such as color and className, go to the button.

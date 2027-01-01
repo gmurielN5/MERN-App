@@ -1,5 +1,5 @@
-import React, { useContext } from "react"
-import { Link } from "react-router-dom"
+import React, { useContext } from 'react';
+import { Link } from 'react-router-dom';
 import {
   Container,
   Row,
@@ -12,26 +12,26 @@ import {
   CardBody,
   CardTitle,
   Button,
-} from "reactstrap"
-import { AuthContext } from "../../../Context/AuthContext"
-import { User } from "../../User/UserCard/User"
-import { deletePost } from "../../../Services/ContentService"
-import ConfirmButton from "../../Utils/ConfirmButton/ConfirmButton"
+} from 'reactstrap';
+import { AuthContext } from '../../../Context/AuthContext';
+import { User } from '../../User/UserCard/User';
+import { deletePost } from '../../../Services/ContentService';
+import ConfirmButton from '../../Utils/ConfirmButton/ConfirmButton';
 
-import moment from "moment"
+import moment from 'moment';
 
 const CardPost = ({ article, author, dispatch, thumbnail }) => {
-  const { store } = useContext(AuthContext)
-  let className = ""
+  const { store } = useContext(AuthContext);
+  let className = '';
   if (thumbnail) {
-    className += "smallTitle"
+    className += 'smallTitle';
   }
 
   return (
     <>
       {!article && !author ? null : (
         <Card className="border-0">
-          <Row xs={`${thumbnail ? "1" : "2"}`}>
+          <Row xs={`${thumbnail ? '1' : '2'}`}>
             <Col>
               {store.user && author === store.user ? null : (
                 <CardHeader className="bg-transparent border-0 p-0">
@@ -40,7 +40,7 @@ const CardPost = ({ article, author, dispatch, thumbnail }) => {
               )}
               <CardBody className="p-0">
                 <CardTitle tag="h4" className={className}>
-                  {article.title || "Untitled"}
+                  {article.title || 'Untitled'}
                 </CardTitle>
                 {thumbnail ? null : (
                   <>
@@ -56,7 +56,7 @@ const CardPost = ({ article, author, dispatch, thumbnail }) => {
                   </>
                 )}
                 <CardText tag="span" className="text-muted">
-                  {moment(article.publishedDate).format("MMM DD")} .{" "}
+                  {moment(article.publishedDate).format('MMM DD')} .{' '}
                   {moment(article.publishedDate).fromNow()}
                 </CardText>
               </CardBody>
@@ -85,7 +85,7 @@ const CardPost = ({ article, author, dispatch, thumbnail }) => {
                     className="mx-2"
                     title="Delete this story?"
                     text={`“${
-                      article.title || "Untitled"
+                      article.title || 'Untitled'
                     }” will be deleted. This can't be undone.`}
                     confirmLabel="Delete story"
                     onConfirm={() => deletePost(article._id, dispatch)}
@@ -99,7 +99,7 @@ const CardPost = ({ article, author, dispatch, thumbnail }) => {
         </Card>
       )}
     </>
-  )
-}
+  );
+};
 
-export default CardPost
+export default CardPost;

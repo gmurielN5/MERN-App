@@ -1,4 +1,4 @@
-import { Button } from "reactstrap"
+import { Button } from 'reactstrap';
 
 export const FollowButton = ({ following, onClick, disabled }) => {
   return (
@@ -13,5 +13,5 @@ export const FollowButton = ({ following, onClick, disabled }) => {
         </Button>
       )}
     </>
-  )
-}
+  );
+};

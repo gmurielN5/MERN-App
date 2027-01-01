@@ -54,17 +54,17 @@ const openApp = (path) =>
       <AuthContextProvider>
         <App />
       </AuthContextProvider>
-    </MemoryRouter>
+    </MemoryRouter>,
   );
 
 const logIn = async () => {
   await userEvent.type(
     await screen.findByPlaceholderText('Enter email'),
-    'alice@example.com'
+    'alice@example.com',
   );
   await userEvent.type(
     screen.getByPlaceholderText('Enter password'),
-    'password1'
+    'password1',
   );
   await userEvent.click(screen.getByRole('button', { name: 'Login' }));
 };
@@ -115,9 +115,11 @@ describe('refreshing the page while logged in', () => {
         user: { ...bob, followers: [alice._id] },
       });
     openApp('/post-id');
-    await userEvent.click(await screen.findByRole('button', { name: 'Follow' }));
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'Follow' }),
+    );
     expect(
-      await screen.findByRole('button', { name: 'Unfollow' })
+      await screen.findByRole('button', { name: 'Unfollow' }),
     ).toBeInTheDocument();
   });
 
@@ -129,8 +131,7 @@ describe('refreshing the page while logged in', () => {
   });
 
   test('a server outage does not delete the token', async () => {
-    api['GET /user/profile'] = () =>
-      Promise.reject(new Error('Network Error'));
+    api['GET /user/profile'] = () => Promise.reject(new Error('Network Error'));
     openApp('/dashboard');
     await screen.findByText('Welcome Back.');
     expect(localStorage.getItem('token')).toBe('valid');
@@ -144,14 +145,14 @@ describe('login', () => {
     openApp('/login');
     await logIn();
     expect(
-      await screen.findByText('Email or Password is wrong')
+      await screen.findByText('Email or Password is wrong'),
     ).toBeInTheDocument();
 
     api['POST /login'] = success;
     await userEvent.click(screen.getByRole('button', { name: 'Login' }));
     expect(await screen.findByText('Who to follow')).toBeInTheDocument();
     expect(
-      screen.queryByText('Email or Password is wrong')
+      screen.queryByText('Email or Password is wrong'),
     ).not.toBeInTheDocument();
     expect(localStorage.getItem('token')).toBe('valid');
   });
@@ -161,7 +162,7 @@ describe('login', () => {
     openApp('/login');
     await logIn();
     expect(
-      await screen.findByText('Something went wrong. Please try again.')
+      await screen.findByText('Something went wrong. Please try again.'),
     ).toBeInTheDocument();
   });
 });
@@ -179,7 +180,7 @@ describe('pages that need an account', () => {
       localStorage.setItem('token', 'valid');
       openApp(path);
       expect(await screen.findByText('Who to follow')).toBeInTheDocument();
-    }
+    },
   );
 
   test('signing out goes to the homepage, not to the login page', async () => {
@@ -205,14 +206,14 @@ describe('deleting asks first', () => {
       name: 'Delete your account?',
     });
     await userEvent.click(
-      within(dialog).getByRole('button', { name: 'Cancel' })
+      within(dialog).getByRole('button', { name: 'Cancel' }),
     );
     await waitFor(() => expect(dialog).not.toBeInTheDocument());
     expect(remove).not.toHaveBeenCalled();
 
     await userEvent.click(button);
     await userEvent.click(
-      await screen.findByRole('button', { name: 'Delete account' })
+      await screen.findByRole('button', { name: 'Delete account' }),
     );
     expect(await screen.findByText('Tell the story.')).toBeInTheDocument();
     expect(remove).toHaveBeenCalledTimes(1);
@@ -225,16 +226,16 @@ describe('deleting asks first', () => {
     api['DELETE /dashboard/post-id'] = remove;
     openApp('/dashboard/stories');
     await userEvent.click(
-      await screen.findByRole('button', { name: 'Delete' })
+      await screen.findByRole('button', { name: 'Delete' }),
     );
     expect(
-      await screen.findByText(/“Hello world” will be deleted/)
+      await screen.findByText(/“Hello world” will be deleted/),
     ).toBeInTheDocument();
     expect(remove).not.toHaveBeenCalled();
 
     await userEvent.click(screen.getByRole('button', { name: 'Delete story' }));
     await waitFor(() =>
-      expect(screen.queryByText('Hello world')).not.toBeInTheDocument()
+      expect(screen.queryByText('Hello world')).not.toBeInTheDocument(),
     );
     expect(remove).toHaveBeenCalledTimes(1);
   });
@@ -270,7 +271,9 @@ describe('settings', () => {
   test('no photo is sent when none was chosen, or it is not an image', async () => {
     openApp('/dashboard/settings');
     fireEvent.change(await screen.findByLabelText('Edit'), {
-      target: { files: [new File(['x'], 'cv.pdf', { type: 'application/pdf' })] },
+      target: {
+        files: [new File(['x'], 'cv.pdf', { type: 'application/pdf' })],
+      },
     });
     expect(await screen.findByText(/^Choose a JPG/)).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Save' }));
@@ -290,18 +293,14 @@ describe('saving an article', () => {
     openApp('/dashboard/new');
     const save = await screen.findByRole('button', { name: 'Save Draft' });
     await userEvent.click(save);
-    expect(await screen.findByText('Save failed')).toHaveClass(
-      'alert-danger'
-    );
+    expect(await screen.findByText('Save failed')).toHaveClass('alert-danger');
     // Still on the form, so nothing is lost
     expect(save).toBeInTheDocument();
 
     api['POST /dashboard/alice-id'] = () => ok(created);
     await userEvent.click(save);
     expect(await screen.findByText('Who to follow')).toBeInTheDocument();
-    expect(screen.getByText('article created')).not.toHaveClass(
-      'alert-danger'
-    );
+    expect(screen.getByText('article created')).not.toHaveClass('alert-danger');
   });
 });
 
@@ -316,7 +315,7 @@ describe('publishing', () => {
     expect(publish).toBeDisabled(); // an article needs a title
     await userEvent.type(
       screen.getByRole('textbox', { name: 'Title' }),
-      'Hello'
+      'Hello',
     );
     await userEvent.click(publish);
     expect(await screen.findByText('Who to follow')).toBeInTheDocument();
@@ -327,20 +326,20 @@ describe('publishing', () => {
   test('an existing draft stays a draft until it is published', async () => {
     const draft = { ...post, status: 'Draft', author: alice._id };
     const update = vi.fn((form) =>
-      ok({ article: { ...draft, status: form.get('status') }, message: null })
+      ok({ article: { ...draft, status: form.get('status') }, message: null }),
     );
     api['GET /dashboard/post-id'] = () => ok({ article: draft, user: alice });
     api['PUT /dashboard/post-id'] = update;
     openApp('/post-id');
 
     await userEvent.click(
-      await screen.findByRole('button', { name: 'Update' })
+      await screen.findByRole('button', { name: 'Update' }),
     );
     await userEvent.click(screen.getByRole('button', { name: 'Publish' }));
     await waitFor(() =>
       expect(
-        screen.queryByRole('button', { name: 'Publish' })
-      ).not.toBeInTheDocument()
+        screen.queryByRole('button', { name: 'Publish' }),
+      ).not.toBeInTheDocument(),
     );
     expect(update.mock.calls.map(([form]) => form.get('status'))).toEqual([
       'Draft',
@@ -394,9 +393,7 @@ test('the sidebar marks the current page and names its icons on hover', async ()
   expect(write).not.toHaveAttribute('aria-current');
 
   await userEvent.hover(write.querySelector('svg'));
-  expect(await screen.findByRole('tooltip')).toHaveTextContent(
-    'Write a story'
-  );
+  expect(await screen.findByRole('tooltip')).toHaveTextContent('Write a story');
 
   await userEvent.click(write);
   expect(write).toHaveAttribute('aria-current', 'page');
@@ -418,7 +415,7 @@ describe('reading your own article', () => {
 
     await userEvent.click(screen.getByRole('button', { name: 'Cancel' }));
     expect(
-      screen.queryByRole('button', { name: 'Update' })
+      screen.queryByRole('button', { name: 'Update' }),
     ).not.toBeInTheDocument();
     expect(screen.getByText('First version')).toBeInTheDocument();
   });
@@ -431,7 +428,7 @@ describe('reading your own article', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Update' }));
     expect(await screen.findByText('Second version')).toBeInTheDocument();
     expect(
-      screen.queryByRole('button', { name: 'Update' })
+      screen.queryByRole('button', { name: 'Update' }),
     ).not.toBeInTheDocument();
   });
 
@@ -462,7 +459,7 @@ describe('reading your own article', () => {
     openApp('/post-id');
     await screen.findByRole('button', { name: 'Edit' });
     expect(
-      screen.queryByRole('button', { name: 'Follow' })
+      screen.queryByRole('button', { name: 'Follow' }),
     ).not.toBeInTheDocument();
   });
 
@@ -472,7 +469,7 @@ describe('reading your own article', () => {
     openApp('/post-id');
     await screen.findByRole('button', { name: 'Follow' });
     expect(
-      screen.queryByRole('button', { name: 'Edit' })
+      screen.queryByRole('button', { name: 'Edit' }),
     ).not.toBeInTheDocument();
   });
 });
@@ -512,20 +509,24 @@ describe('the article editor', () => {
   });
 
   test('another block can be added after an image', async () => {
-    const story = await edit({ ...own, body: '<p>Intro</p>', bodyText: 'Intro' });
+    const story = await edit({
+      ...own,
+      body: '<p>Intro</p>',
+      bodyText: 'Intro',
+    });
     api['POST /dashboard/article/image'] = () =>
       ok({ url: 'https://example.com/a.png' });
     const addImage = () =>
       userEvent.upload(
         screen.getByLabelText('Image for the article'),
-        new File(['x'], 'a.png', { type: 'image/png' })
+        new File(['x'], 'a.png', { type: 'image/png' }),
       );
     await addImage();
     await waitFor(() => expect(story.querySelectorAll('img')).toHaveLength(1));
     await addImage();
     await waitFor(() => expect(story.querySelectorAll('img')).toHaveLength(2));
     expect(
-      screen.getAllByRole('button', { name: 'Add an image, video or code' })
+      screen.getAllByRole('button', { name: 'Add an image, video or code' }),
     ).not.toHaveLength(0);
   });
 
@@ -534,10 +535,10 @@ describe('the article editor', () => {
     api['POST /dashboard/article/image'] = () => fail(500, 'Upload failed');
     await userEvent.upload(
       screen.getByLabelText('Image for the article'),
-      new File(['x'], 'a.png', { type: 'image/png' })
+      new File(['x'], 'a.png', { type: 'image/png' }),
     );
     expect(
-      await screen.findByText('Image not uploaded. Try again.')
+      await screen.findByText('Image not uploaded. Try again.'),
     ).toBeInTheDocument();
   });
 
@@ -550,7 +551,7 @@ describe('the article editor', () => {
     for (const label of ['Image for the article', 'Cover image']) {
       await userEvent.upload(screen.getByLabelText(label), big);
       expect(
-        await screen.findByText('The image must be smaller than 10 MB.')
+        await screen.findByText('The image must be smaller than 10 MB.'),
       ).toBeInTheDocument();
     }
     expect(upload).not.toHaveBeenCalled();
@@ -564,10 +565,10 @@ describe('the article editor', () => {
       bodyText: 'Intro one two End',
     });
     await userEvent.click(
-      await screen.findByRole('button', { name: 'Turn back into text' })
+      await screen.findByRole('button', { name: 'Turn back into text' }),
     );
     await waitFor(() =>
-      expect(story.querySelector('pre')).not.toBeInTheDocument()
+      expect(story.querySelector('pre')).not.toBeInTheDocument(),
     );
     expect([...story.querySelectorAll('p')].map((p) => p.textContent)).toEqual([
       'Intro',
@@ -590,7 +591,7 @@ describe('the article editor', () => {
       });
     openApp('/post-id');
     expect(
-      await screen.findByRole('heading', { name: 'Part one' })
+      await screen.findByRole('heading', { name: 'Part one' }),
     ).toBeInTheDocument();
   });
 
@@ -618,12 +619,12 @@ describe('the article editor', () => {
     const text = (await screen.findByText('Safe text')).parentElement;
 
     expect(text.innerHTML).not.toMatch(
-      /script|onclick|onerror|onload|style|svg|evil|srcdoc|form|input/i
+      /script|onclick|onerror|onload|style|svg|evil|srcdoc|form|input/i,
     );
     expect(screen.getByText('bad')).not.toHaveAttribute('href');
     expect(screen.getByText('good')).toHaveAttribute(
       'href',
-      'https://example.com'
+      'https://example.com',
     );
     const frames = [...text.querySelectorAll('iframe')];
     expect(frames.map((frame) => frame.src)).toEqual([video]);
@@ -633,7 +634,9 @@ describe('the article editor', () => {
   test('previews show text without tags', async () => {
     api['GET /public'] = () =>
       ok({
-        articles: [{ ...post, body: '<p>Hi <em>you</em></p>', bodyText: 'Hi you' }],
+        articles: [
+          { ...post, body: '<p>Hi <em>you</em></p>', bodyText: 'Hi you' },
+        ],
         users: [],
         topics: [],
       });
@@ -697,7 +700,7 @@ describe('autosave', () => {
     openApp('/dashboard/new');
     await typeTitle('Hi');
     expect(
-      await screen.findByText('Not saved. Trying again soon…')
+      await screen.findByText('Not saved. Trying again soon…'),
     ).toBeInTheDocument();
   });
 
@@ -716,11 +719,11 @@ describe('autosave', () => {
     api['POST /dashboard/alice-id'] = expired;
     openApp('/dashboard/new');
     await userEvent.click(
-      await screen.findByRole('button', { name: 'Save Draft' })
+      await screen.findByRole('button', { name: 'Save Draft' }),
     );
     await screen.findByRole('link', { name: 'Log in again' });
     expect(
-      screen.getByText('Your session has ended. Please log in again.')
+      screen.getByText('Your session has ended. Please log in again.'),
     ).toBeInTheDocument();
 
     // Logged in again in the other tab: the next automatic save works
@@ -729,7 +732,7 @@ describe('autosave', () => {
     await typeTitle('Hi');
     expect(await screen.findByText('Draft saved')).toBeInTheDocument();
     expect(
-      screen.queryByRole('link', { name: 'Log in again' })
+      screen.queryByRole('link', { name: 'Log in again' }),
     ).not.toBeInTheDocument();
   });
 
@@ -744,7 +747,7 @@ describe('autosave', () => {
     await typeTitle('!');
     first.unmount();
     await waitFor(() =>
-      expect(localStorage.getItem('changes:post-id')).not.toBeNull()
+      expect(localStorage.getItem('changes:post-id')).not.toBeNull(),
     );
     expect(update).not.toHaveBeenCalled();
 
@@ -752,16 +755,16 @@ describe('autosave', () => {
     openApp('/post-id');
     await userEvent.click(await screen.findByRole('button', { name: 'Edit' }));
     expect(
-      await screen.findByText('Changes not published yet')
+      await screen.findByText('Changes not published yet'),
     ).toBeInTheDocument();
     expect(screen.getByRole('textbox', { name: 'Title' })).toHaveValue(
-      'Hello world!'
+      'Hello world!',
     );
     await userEvent.click(screen.getByRole('button', { name: 'Cancel' }));
     await userEvent.click(await screen.findByRole('button', { name: 'Edit' }));
-    expect(
-      await screen.findByRole('textbox', { name: 'Title' })
-    ).toHaveValue('Hello world');
+    expect(await screen.findByRole('textbox', { name: 'Title' })).toHaveValue(
+      'Hello world',
+    );
     expect(localStorage.getItem('changes:post-id')).toBeNull();
   });
 });
@@ -799,7 +802,7 @@ describe('likes, follows and missing articles', () => {
           userId: alice._id,
           article: { ...post, likes: [alice._id, 'someone-else'] },
         },
-      })
+      }),
     );
     expect(count).toHaveTextContent('2');
   });
@@ -820,9 +823,11 @@ describe('likes, follows and missing articles', () => {
     api['PUT /user/user/follow'] = () =>
       ok({ userId: alice._id, followId: bob._id, user: bob });
     openApp('/dashboard');
-    await userEvent.click(await screen.findByRole('button', { name: 'Follow' }));
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'Follow' }),
+    );
     expect(
-      await screen.findByRole('button', { name: 'Unfollow' })
+      await screen.findByRole('button', { name: 'Unfollow' }),
     ).toBeInTheDocument();
   });
 
@@ -841,16 +846,16 @@ describe('likes, follows and missing articles', () => {
       api['GET /dashboard/post-id'] = () => fail(404, 'Article not found');
       openApp(path);
       expect(
-        await screen.findByRole('heading', { name: 'Page not found' })
+        await screen.findByRole('heading', { name: 'Page not found' }),
       ).toBeInTheDocument();
       await waitFor(() =>
-        expect(document.title).toBe('Page not found – Voice')
+        expect(document.title).toBe('Page not found – Voice'),
       );
       expect(screen.queryByText('Loading')).not.toBeInTheDocument();
       expect(
-        screen.getByRole('link', { name: 'Back to the homepage' })
+        screen.getByRole('link', { name: 'Back to the homepage' }),
       ).toHaveAttribute('href', '/');
-    }
+    },
   );
 
   test('an article that could not be loaded shows a message', async () => {
@@ -858,7 +863,7 @@ describe('likes, follows and missing articles', () => {
       Promise.reject(new Error('Network Error'));
     openApp('/post-id');
     expect(
-      await screen.findByText('Something went wrong. Please try again.')
+      await screen.findByText('Something went wrong. Please try again.'),
     ).toBeInTheDocument();
   });
 });
@@ -882,7 +887,7 @@ describe('showing more stories', () => {
     expect(await screen.findByText('Second page')).toBeInTheDocument();
     expect(screen.getByText('Hello world')).toBeInTheDocument();
     expect(
-      screen.queryByRole('button', { name: 'Show more' })
+      screen.queryByRole('button', { name: 'Show more' }),
     ).not.toBeInTheDocument();
   });
 
@@ -893,7 +898,7 @@ describe('showing more stories', () => {
       ok({ articles: [second], nextCursor: null });
     openApp('/dashboard');
     await userEvent.click(
-      await screen.findByRole('button', { name: 'Following' })
+      await screen.findByRole('button', { name: 'Following' }),
     );
     await userEvent.click(await more());
     expect(await screen.findByText('Second page')).toBeInTheDocument();
@@ -923,7 +928,7 @@ describe('showing more stories', () => {
     openApp('/home');
     await userEvent.click(await more());
     expect(
-      await screen.findByText('The stories could not be loaded. Try again.')
+      await screen.findByText('The stories could not be loaded. Try again.'),
     ).toBeInTheDocument();
     api['GET /dashboard/articles?cursor=c1'] = () =>
       ok({ articles: [second], nextCursor: null });
@@ -973,9 +978,7 @@ describe('design and accessibility', () => {
   test('the browser tab is named after the page', async () => {
     openApp('/post-id');
     await screen.findByText('Hello world');
-    await waitFor(() =>
-      expect(document.title).toBe('Hello world – Voice')
-    );
+    await waitFor(() => expect(document.title).toBe('Hello world – Voice'));
     await userEvent.click(screen.getByRole('link', { name: 'Sign in' }));
     await waitFor(() => expect(document.title).toBe('Sign in – Voice'));
   });
@@ -997,7 +1000,7 @@ describe('topics', () => {
       expect(screen.queryByText('Tell the story.')).not.toBeInTheDocument();
     });
     expect(
-      await screen.findByRole('heading', { name: 'Film' })
+      await screen.findByRole('heading', { name: 'Film' }),
     ).toBeInTheDocument();
     expect(screen.getByText('Hello world')).toBeInTheDocument();
     expect(screen.getByText('bob')).toBeInTheDocument();
@@ -1008,16 +1011,16 @@ describe('topics', () => {
     const own = { ...post, author: alice._id, topic: [film] };
     const others = ['Food', 'Music'].map((name) => ({ _id: name, name }));
     const update = vi.fn(() =>
-      ok({ article: { ...own, topic: [film, art] }, message: null })
+      ok({ article: { ...own, topic: [film, art] }, message: null }),
     );
-    api['GET /dashboard/topic'] = () =>
-      ok({ topics: [art, film, ...others] });
+    api['GET /dashboard/topic'] = () => ok({ topics: [art, film, ...others] });
     api['GET /dashboard/post-id'] = () => ok({ article: own, user: alice });
     api['PUT /dashboard/post-id'] = update;
     openApp('/post-id');
-    expect(
-      await screen.findByRole('link', { name: 'Film' })
-    ).toHaveAttribute('href', '/topic/film-id');
+    expect(await screen.findByRole('link', { name: 'Film' })).toHaveAttribute(
+      'href',
+      '/topic/film-id',
+    );
 
     await userEvent.click(screen.getByRole('button', { name: 'Edit' }));
     const button = (name) => screen.findByRole('button', { name });
@@ -1029,7 +1032,9 @@ describe('topics', () => {
     expect(await button('Music')).toBeEnabled();
 
     await userEvent.click(await button('Update'));
-    expect(await screen.findByRole('link', { name: 'Art' })).toBeInTheDocument();
+    expect(
+      await screen.findByRole('link', { name: 'Art' }),
+    ).toBeInTheDocument();
     expect(update.mock.calls[0][0].getAll('topic')).toEqual([
       'film-id',
       'art-id',
@@ -1041,7 +1046,7 @@ describe('topics', () => {
       ok({ topic: { topic: art, articles: [] } });
     const page = openApp('/topic/art-id');
     expect(
-      await screen.findByText('No stories about this topic yet.')
+      await screen.findByText('No stories about this topic yet.'),
     ).toBeInTheDocument();
     page.unmount();
 
@@ -1053,7 +1058,12 @@ describe('topics', () => {
 
 test('your stories can be filtered', async () => {
   localStorage.setItem('token', 'valid');
-  const draft = { ...post, _id: 'draft-id', title: 'My draft', status: 'Draft' };
+  const draft = {
+    ...post,
+    _id: 'draft-id',
+    title: 'My draft',
+    status: 'Draft',
+  };
   api['GET /user/alice-id'] = () => ok({ ...alice, articles: [post, draft] });
   openApp('/dashboard/stories');
   await screen.findByText('My draft');
@@ -1084,7 +1094,7 @@ describe('search', () => {
     await searchFor('C++ & you');
 
     expect(
-      await screen.findByText('Results for “C++ & you”')
+      await screen.findByText('Results for “C++ & you”'),
     ).toBeInTheDocument();
     expect(await screen.findByText('C++ & you')).toBeInTheDocument();
     expect(screen.queryByText('Hello world')).not.toBeInTheDocument();
@@ -1110,7 +1120,7 @@ describe('search', () => {
           <App />
           <BackButton />
         </AuthContextProvider>
-      </MemoryRouter>
+      </MemoryRouter>,
     );
     await searchFor('two');
     await screen.findByText('Results for “two”');
@@ -1145,7 +1155,7 @@ describe('search', () => {
       Promise.reject(new Error('Network Error'));
     openApp('/search?q=react');
     expect(
-      await screen.findByText('Something went wrong. Please try again.')
+      await screen.findByText('Something went wrong. Please try again.'),
     ).toBeInTheDocument();
   });
 });

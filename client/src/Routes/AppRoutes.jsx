@@ -28,28 +28,19 @@ import NotFound from '../Pages/NotFound';
 import ProtectedRoute from './ProtectedRoute';
 
 function AppRoutes() {
-  const { store, isAuthenticated, isCheckingAuth } =
-    useContext(AuthContext);
+  const { store, isAuthenticated, isCheckingAuth } = useContext(AuthContext);
 
   if (isCheckingAuth) return <Loading loading />;
 
   return (
     <Container fluid className="p-0">
-      <Row
-        sm={`${isAuthenticated ? '2' : '1'}`}
-        xs="1"
-        className="g-0"
-      >
+      <Row sm={`${isAuthenticated ? '2' : '1'}`} xs="1" className="g-0">
         <Col
           className="p-0"
           sm={`${isAuthenticated ? '2' : '12'}`}
           md={`${isAuthenticated ? '1' : '12'}`}
         >
-          {isAuthenticated ? (
-            <AuthenticatedNav />
-          ) : (
-            <UnauthenticatedNavbar />
-          )}
+          {isAuthenticated ? <AuthenticatedNav /> : <UnauthenticatedNavbar />}
         </Col>
 
         <Col

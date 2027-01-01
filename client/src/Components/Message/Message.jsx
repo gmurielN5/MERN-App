@@ -1,12 +1,12 @@
-import React from "react"
-import { Alert } from "reactstrap"
+import React from 'react';
+import { Alert } from 'reactstrap';
 
 const getStyle = ({ message, error }) =>
-  message.msgError || error ? "danger" : "light border-dark"
+  message.msgError || error ? 'danger' : 'light border-dark';
 
 const Message = ({ message, error }) => {
   if (!message) {
-    return null
+    return null;
   }
   return (
     <>
@@ -19,7 +19,7 @@ const Message = ({ message, error }) => {
         </Alert>
       )}
     </>
-  )
-}
+  );
+};
 
-export default Message
+export default Message;

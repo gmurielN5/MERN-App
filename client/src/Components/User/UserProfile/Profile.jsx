@@ -7,14 +7,12 @@ import { User } from '../UserCard/User';
 import { FollowButton } from '../Follow/FollowButton';
 
 export const Profile = ({ author, setAuthor }) => {
-  const { store, isAuthenticated, dispatch } =
-    useContext(AuthContext);
+  const { store, isAuthenticated, dispatch } = useContext(AuthContext);
   const { user } = store;
   const [isSaving, setSaving] = useState(false);
   let navigate = useNavigate();
 
-  const isFollowing =
-    Boolean(user) && author.followers.includes(user._id);
+  const isFollowing = Boolean(user) && author.followers.includes(user._id);
 
   const clickFollowButton = () => {
     let callApi = isFollowing ? unfollow : follow;

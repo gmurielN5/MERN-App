@@ -40,7 +40,7 @@ export const useAutosave = (save) => {
     setStatus('saving');
     saving.current = latestSave.current().then(
       () => 'saved',
-      (error) => (isSessionExpired(error) ? 'expired' : 'failed')
+      (error) => (isSessionExpired(error) ? 'expired' : 'failed'),
     );
     const result = await saving.current;
     saving.current = null;
