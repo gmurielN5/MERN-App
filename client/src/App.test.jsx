@@ -525,8 +525,11 @@ describe('the article editor', () => {
     await waitFor(() => expect(story.querySelectorAll('img')).toHaveLength(1));
     await addImage();
     await waitFor(() => expect(story.querySelectorAll('img')).toHaveLength(2));
+    // The menu is drawn just after the image
     expect(
-      screen.getAllByRole('button', { name: 'Add an image, video or code' }),
+      await screen.findAllByRole('button', {
+        name: 'Add an image, video or code',
+      }),
     ).not.toHaveLength(0);
   });
 
